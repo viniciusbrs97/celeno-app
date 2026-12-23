@@ -3,11 +3,11 @@
   <v-app>
     <div class="shell">
       <header class="top">
-        <router-link :to="{ name: 'customers' }" class="brand">
+        <router-link :to="home" class="brand">
           <span class="h">Celeno</span>
         </router-link>
         <nav aria-label="Seções" class="sections">
-          <router-link v-for="section in SECTIONS" :key="section.root" :to="section.to" class="sec"
+          <router-link v-for="section in sections" :key="section.root" :to="section.to" class="sec"
                        :class="{ on: isOn(section) }" :aria-current="isOn(section) ? 'page' : undefined">
             {{ section.label }}
           </router-link>
@@ -27,22 +27,26 @@
 </template>
 
 <script>
-/** A moldura: cabeçalho com as seções; o que vem abaixo é de cada seção. */
+/** A moldura: cabeçalho com as seções da médica; o paciente só tem a marca e o sair. */
 import { mapStores } from 'pinia';
 
 import { fire } from '@/plugins/swal';
-import { initials, useSessionStore } from '@/stores/session';
+import { homeRoute, initials, useSessionStore } from '@/stores/session';
 
 const SECTIONS = [
-  { label: 'Clientes', to: { name: 'customers' }, root: '/customers' }
+  { label: 'Pacientes', to: { name: 'patients' }, root: '/pacientes' }
 ];
 
 export default {
-  data() {
-    return { SECTIONS };
-  },
   computed: {
-    ...mapStores(useSessionStore)
+    ...mapStores(useSessionStore),
+    sections() {
+      if (this.sessionStore.me?.role !== 'doctor') return [];
+      return SECTIONS;
+    },
+    home() {
+      return homeRoute(this.sessionStore.me);
+    }
   },
   methods: {
     initials,

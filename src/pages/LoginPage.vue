@@ -24,7 +24,7 @@
 /** O login. O token nunca chega aqui: a API o guarda no cookie de sessão. */
 import { mapStores } from 'pinia';
 
-import { useSessionStore } from '@/stores/session';
+import { homeRoute, useSessionStore } from '@/stores/session';
 
 export default {
   data() {
@@ -39,7 +39,7 @@ export default {
       this.sending = true;
       try {
         await this.sessionStore.logIn(this.form.email, this.form.password);
-        this.$router.push({ name: 'customers' });
+        this.$router.push(homeRoute(this.sessionStore.me));
       } catch (error) {
         this.error = error.message;
       } finally {

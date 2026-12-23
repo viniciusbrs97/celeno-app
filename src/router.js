@@ -1,40 +1,22 @@
 /**
  * As rotas. Cada entidade é uma página só, com a leitura e o formulário dentro; `meta.mode` diz qual
- * dos dois mostrar, e `meta.public` quais dispensam sessão.
+ * dos dois mostrar, `meta.public` quais dispensam sessão e `meta.doctor` quais são só da médica.
  */
 import { createRouter, createWebHistory } from 'vue-router';
 
-import CustomerPage from './pages/CustomerPage.vue';
-import CustomersPage from './pages/CustomersPage.vue';
 import LoginPage from './pages/LoginPage.vue';
-import UnitPage from './pages/UnitPage.vue';
-import { useSessionStore } from './stores/session';
+import PatientsPage from './pages/PatientsPage.vue';
+import { homeRoute, useSessionStore } from './stores/session';
 
 const routes = [
-  { path: '/', redirect: { name: 'customers' } },
+  // Nunca é mostrada: o guard leva cada um para o começo dele.
+  { path: '/', name: 'home', component: PatientsPage },
   { path: '/login', name: 'login', component: LoginPage, meta: { title: 'Entrar', public: true } },
-  { path: '/customers', name: 'customers', component: CustomersPage, meta: { title: 'Clientes' } },
   {
-    path: '/customers/new', name: 'customer-new', component: CustomerPage,
-    meta: { title: 'Novo cliente', mode: 'create' }
+    path: '/pacientes', name: 'patients', component: PatientsPage,
+    meta: { title: 'Pacientes', doctor: true }
   },
-  {
-    path: '/customers/:customerId(\\d+)', name: 'customer-detail', component: CustomerPage,
-    meta: { title: 'Cliente', mode: 'read' }
-  },
-  {
-    path: '/customers/:customerId(\\d+)/edit', name: 'customer-edit', component: CustomerPage,
-    meta: { title: 'Editar cliente', mode: 'edit' }
-  },
-  {
-    path: '/customers/:customerId(\\d+)/units/new', name: 'unit-new', component: UnitPage,
-    meta: { title: 'Nova unidade', mode: 'create' }
-  },
-  {
-    path: '/units/:unitId(\\d+)/edit', name: 'unit-edit', component: UnitPage,
-    meta: { title: 'Editar unidade', mode: 'edit' }
-  },
-  { path: '/:pathMatch(.*)*', redirect: { name: 'customers' } }
+  { path: '/:pathMatch(.*)*', redirect: { name: 'home' } }
 ];
 
 export const router = createRouter({
@@ -42,13 +24,16 @@ export const router = createRouter({
   routes
 });
 
-// Sem sessão, toda rota que não é pública vai para o login.
-// API fora do ar (não é 401) deixa passar: a tela mostra o erro.
+// Sem sessão, toda rota que não é pública vai para o login. O paciente numa rota da médica volta para a página
+// dele. API fora do ar (não é 401) deixa passar: a tela mostra o erro.
 router.beforeEach(async (route) => {
   if (route.meta.public) return true;
   const session = useSessionStore();
   if (!session.me) await session.load();
   if (session.error?.status === 401) return { name: 'login' };
+  if (!session.me) return true;
+  if (route.name === 'home') return homeRoute(session.me);
+  if (route.meta.doctor && session.me.role !== 'doctor') return homeRoute(session.me);
   return true;
 });
 

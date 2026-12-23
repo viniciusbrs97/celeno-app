@@ -24,7 +24,9 @@ a:hover { color: $primary-800; }
 .ghost { color: $neutral-700; }
 
 // --- Botões ---------------------------------------------------------------------
+// 44 px de altura: o alvo de toque do Desenho Universal.
 .btn {
+  min-height: 44px;
   display: inline-flex; align-items: center; justify-content: center; gap: $space-2;
   padding: 10px $space-4; border: 1px solid transparent; border-radius: $radius-md;
   font: inherit; font-weight: $font-weight-semibold; cursor: pointer;
@@ -41,6 +43,7 @@ a:hover { color: $primary-800; }
 .field > label { @include font-overline; color: $neutral-800; }
 .field .req { color: $feedback-error; }
 .in {
+  min-height: 44px;
   width: 100%; padding: 9px $space-3; border: 1px solid $neutral-400; border-radius: $radius-md;
   font: inherit; color: $neutral-900; background: $neutral-white;
 }

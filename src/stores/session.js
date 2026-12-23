@@ -18,7 +18,8 @@ export const useSessionStore = defineStore('session', {
       }
     },
     async logIn(email, password) {
-      this.me = await auth.logIn({ email, password });
+      await auth.logIn({ email, password });
+      this.me = await users.me();  // o login não traz o patientId
       this.error = null;
     },
     async logOut() {
@@ -35,4 +36,10 @@ export const initials = (name) => {
   const first = words[0][0];
   const last = words.length > 1 ? words.at(-1)[0] : '';
   return `${first}${last}`.toUpperCase();
+};
+
+/** Onde cada um começa: a médica na lista de pacientes, o paciente na própria página. */
+export const homeRoute = (user) => {
+  if (user?.role === 'patient') return { name: 'patient-detail', params: { patientId: user.patientId } };
+  return { name: 'patients' };
 };

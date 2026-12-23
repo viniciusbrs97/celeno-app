@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { ApiError, sentenceFor, SENTENCES } from './client.js';
 
 // O código manda; o status só decide quando o código é desconhecido.
-assert.equal(sentenceFor(404, 'customer-not-found'), 'Cliente não encontrado.');
-assert.equal(sentenceFor(500, 'customer-not-found'), 'Cliente não encontrado.');
+assert.equal(sentenceFor(404, 'patient-not-found'), 'Paciente não encontrado.');
+assert.equal(sentenceFor(500, 'patient-not-found'), 'Paciente não encontrado.');
 assert.equal(sentenceFor(0, null), 'A API não respondeu. Tente de novo em instantes.');
 assert.equal(sentenceFor(401, null), 'Sessão expirada — entre de novo.');
 assert.equal(sentenceFor(422, null), 'A API recusou algum campo.');
@@ -23,8 +23,9 @@ Object.entries(SENTENCES).forEach(([code, sentence]) => {
 const refusal = new ApiError({
   status: 409, code: 'deletion-needs-confirmation',
   message: SENTENCES['deletion-needs-confirmation'],
-  data: { errorCode: 'deletion-needs-confirmation', units: [{ id: 7, name: 'Unidade Sul' }] }
+  data: { errorCode: 'deletion-needs-confirmation', message: 'confirm to go on' }
 });
 assert.ok(refusal instanceof Error);
 assert.equal(refusal.name, 'ApiError');
-assert.equal(refusal.data.units[0].name, 'Unidade Sul');
+assert.equal(refusal.code, 'deletion-needs-confirmation');
+assert.equal(refusal.data.errorCode, 'deletion-needs-confirmation');

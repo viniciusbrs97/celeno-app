@@ -2,7 +2,7 @@
   "name": "celeno-app",
   "version": "0.1.0",
   "private": true,
-  "description": "O front do celeno: cliente e unidade.",
+  "description": "O front do celeno: acompanhamento de pacientes",
   "type": "module",
   "scripts": {
     "serve": "vite",
