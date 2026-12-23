@@ -4,6 +4,7 @@
  */
 import { createRouter, createWebHistory } from 'vue-router';
 
+import InvitePage from './pages/InvitePage.vue';
 import LoginPage from './pages/LoginPage.vue';
 import PatientPage from './pages/PatientPage.vue';
 import PatientsPage from './pages/PatientsPage.vue';
@@ -14,6 +15,7 @@ const routes = [
   // Nunca é mostrada: o guard leva cada um para o começo dele.
   { path: '/', name: 'home', component: PatientsPage },
   { path: '/login', name: 'login', component: LoginPage, meta: { title: 'Entrar', public: true } },
+  { path: '/convite/:token', name: 'invite', component: InvitePage, meta: { title: 'Convite', public: true } },
   {
     path: '/pacientes', name: 'patients', component: PatientsPage,
     meta: { title: 'Pacientes', doctor: true }

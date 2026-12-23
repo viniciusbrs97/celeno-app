@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 
 import {
-  followUpPayload, formatDate, formatDecimal, formatDoses, matchesFilter, parseDecimal, patientPayload, penPayload
+  followUpPayload, formatDate, formatDateTime, formatDecimal, formatDoses, matchesFilter, parseDecimal, passwordProblem,
+  patientPayload, penPayload, whatsappLink
 } from './format.js';
 
 // O filtro das listas: pelo nome, sem diferença de maiúscula nem acento.
@@ -55,3 +56,15 @@ assert.deepEqual(followUpPayload({ date: '2026-12-23', weightKg: '94,5', penId: 
                  { date: '2026-12-23', weightKg: 94.5, penId: 3, doseMg: 0.5 });
 assert.deepEqual(followUpPayload({ date: '2026-12-23', weightKg: '94,5', penId: null, doseMg: 0.5 }),
                  { date: '2026-12-23', weightKg: 94.5, penId: null, doseMg: null });
+
+// O convite: a mensagem pronta do WhatsApp, a validade no fuso da unidade e a senha do primeiro acesso.
+assert.equal(
+  whatsappLink('https://x/convite/abc', 'Maria'),
+  `https://wa.me/?text=${encodeURIComponent(
+    'Olá, Maria! Este é o seu link para acompanhar o tratamento no Celeno: https://x/convite/abc')}`
+);
+assert.equal(formatDateTime('2026-12-23T13:05:00Z'), '23/12/2026 10:05');
+assert.equal(formatDateTime(null), '—');
+assert.equal(passwordProblem('1234567', '1234567'), 'A senha precisa de 8 caracteres ou mais.');
+assert.equal(passwordProblem('segredo123', 'segredo124'), 'As senhas não batem.');
+assert.equal(passwordProblem('segredo123', 'segredo123'), '');

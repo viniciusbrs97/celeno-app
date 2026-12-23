@@ -69,3 +69,26 @@ export const followUpPayload = (form) => ({
 
 /** Hoje em 'aaaa-mm-dd', no fuso da unidade: o padrão do campo de data do lançamento. */
 export const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+
+/** O link do WhatsApp com a mensagem pronta: a médica escolhe o contato no próprio WhatsApp. */
+export const whatsappLink = (link, firstName) => {
+  const text = `Olá, ${firstName}! Este é o seu link para acompanhar o tratamento no Celeno: ${link}`;
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+};
+
+const DATE_TIME = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+});
+
+/** '2026-12-23T13:05:00Z' → '23/12/2026 10:05', no fuso da unidade. */
+export const formatDateTime = (iso) => {
+  if (!iso) return '—';
+  return DATE_TIME.format(new Date(iso)).replace(', ', ' ');
+};
+
+/** O que impede a senha do primeiro acesso; '' quando nada. O mínimo é o mesmo da API. */
+export const passwordProblem = (password, confirmation) => {
+  if (password.length < 8) return 'A senha precisa de 8 caracteres ou mais.';
+  if (password !== confirmation) return 'As senhas não batem.';
+  return '';
+};

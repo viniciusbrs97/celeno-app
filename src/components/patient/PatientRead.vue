@@ -37,6 +37,8 @@
   <FollowUps :patient="patient" :follow-ups="followUps" :pens="pens" :is-doctor="isDoctor"
              @changed="$emit('changed')" />
 
+  <InvitePanel v-if="isDoctor" :patient="patient" />
+
   <section class="blk" aria-label="Cadastro">
     <h2>Cadastro</h2>
     <dl class="data">
@@ -78,12 +80,13 @@
 import { patients as patientsApi } from '@/api';
 import EvolutionChart from '@/components/patient/EvolutionChart.vue';
 import FollowUps from '@/components/patient/FollowUps.vue';
+import InvitePanel from '@/components/patient/InvitePanel.vue';
 import { byDate } from '@/evolution';
 import { formatDate, formatDecimal } from '@/format';
 import { fire } from '@/plugins/swal';
 
 export default {
-  components: { EvolutionChart, FollowUps },
+  components: { EvolutionChart, FollowUps, InvitePanel },
   props: {
     patient: { type: Object, required: true },
     followUps: { type: Array, default: () => [] },

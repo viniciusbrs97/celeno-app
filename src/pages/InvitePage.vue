@@ -1,0 +1,110 @@
+<template>
+  <div class="invite">
+    <div class="card">
+      <h1 class="h">Celeno</h1>
+      <p v-if="loading" class="hint">Abrindo o convite…</p>
+      <p v-else-if="loadError" class="err">{{ loadError }}</p>
+
+      <form v-else @submit.prevent="submit">
+        <p class="hello">Olá, {{ firstName }}</p>
+        <p class="hint">Antes do primeiro acesso, leia como os seus dados são usados.</p>
+
+        <section class="term" aria-label="Termo de consentimento">
+          <h2>Termo de consentimento</h2>
+          <p v-for="paragraph in TERM" :key="paragraph">{{ paragraph }}</p>
+        </section>
+
+        <label class="check">
+          <input v-model="consent" type="checkbox" required>
+          Li e concordo
+        </label>
+
+        <div class="field">
+          <label for="password">Crie uma senha</label>
+          <input id="password" v-model="password" class="in" type="password" autocomplete="new-password" required>
+          <span class="ghost">8 caracteres ou mais.</span>
+        </div>
+        <div class="field">
+          <label for="confirmation">Repita a senha</label>
+          <input id="confirmation" v-model="confirmation" class="in" type="password" autocomplete="new-password"
+                 required>
+        </div>
+
+        <p v-if="error" class="err">{{ error }}</p>
+        <button class="btn" type="submit" :disabled="sending || !consent">
+          {{ sending ? 'Criando…' : 'Criar meu acesso' }}
+        </button>
+      </form>
+    </div>
+  </div>
+</template>
+
+<script>
+/** O convite, aberto pelo paciente: o termo, o aceite e a senha. Ao criar, já entra logado na própria página. */
+import { invites } from '@/api';
+import { passwordProblem } from '@/format';
+import { homeRoute, useSessionStore } from '@/stores/session';
+
+const TERM = [
+  'O Celeno guarda o seu nome, e-mail, altura, peso, doenças pré-existentes, medicações em uso, a caneta e a dose '
+    + 'aplicadas e se você acompanha com nutricionista. Esses dados servem só para acompanhar o seu tratamento.',
+  'Quem vê os seus dados é a sua médica e você.',
+  'Cada entrada no sistema e cada abertura da sua página ficam registradas.',
+  'Você pode pedir à sua médica, a qualquer momento, a correção dos seus dados ou a exclusão de tudo.'
+];
+
+export default {
+  data() {
+    return {
+      TERM, firstName: '', loading: true, loadError: '',
+      consent: false, password: '', confirmation: '', error: '', sending: false
+    };
+  },
+  created() {
+    this.load();
+  },
+  methods: {
+    async load() {
+      try {
+        ({ firstName: this.firstName } = await invites.get(this.$route.params.token));
+      } catch (error) {
+        this.loadError = error.message;
+      } finally {
+        this.loading = false;
+      }
+    },
+    async submit() {
+      this.error = passwordProblem(this.password, this.confirmation);
+      if (this.error) return;
+      this.sending = true;
+      const session = useSessionStore();
+      try {
+        await session.acceptInvite(this.$route.params.token, this.password);
+        this.$router.push(homeRoute(session.me));
+      } catch (error) {
+        this.error = error.message;
+      } finally {
+        this.sending = false;
+      }
+    }
+  }
+};
+</script>
+
+<style scoped lang="scss">
+@use "@/assets/scss/variables" as *;
+
+.invite { min-height: 100vh; display: grid; place-items: center; padding: $space-5; background: $primary-900; }
+.card {
+  width: 100%; max-width: 520px; padding: $space-6;
+  background: $neutral-white; border-radius: $radius-lg; box-shadow: $shadow-card;
+}
+form { display: flex; flex-direction: column; gap: $space-4; }
+.hello { font-size: $font-size-title; font-weight: $font-weight-bold; margin: $space-3 0 0; }
+.hint { margin: 0; }
+.term { padding: $space-4; border: 1px solid $neutral-300; border-radius: $radius-md; }
+.term h2 { @include font-overline; color: $neutral-700; margin: 0 0 $space-2; }
+.term p { margin: $space-2 0 0; }
+.check { display: inline-flex; align-items: center; gap: $space-3; min-height: 44px; cursor: pointer; }
+.check input { width: 22px; height: 22px; }
+</style>
