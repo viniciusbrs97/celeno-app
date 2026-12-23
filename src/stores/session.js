@@ -23,6 +23,9 @@ export const useSessionStore = defineStore('session', {
       this.error = null;
     },
     /** O paciente aceita o convite: a API cria (ou troca) o acesso e já devolve a sessão no cookie. */
+    async updateProfile(body) {
+      this.me = await users.update(body);
+    },
     async acceptInvite(token, password) {
       await invites.accept(token, { password, consent: true });
       await this.load();

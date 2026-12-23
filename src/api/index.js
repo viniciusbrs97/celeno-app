@@ -7,7 +7,10 @@ const data = (response) => response.data;
 
 export const users = {
   /** O usuário da sessão, com o `role` ('doctor' ou 'patient') e, do paciente, o `patientId`. 401 sem cookie. */
-  me: () => http.get('/users/me').then(data)
+  me: () => http.get('/users/me').then(data),
+  /** { name, email, currentPassword, newPassword } → o mesmo corpo do me. Um e-mail ou uma senha nova trocam o login,
+   * e a API grava o cookie da sessão nova. 403 wrong-current-password; 403 not-allowed (o paciente e o nome). */
+  update: (body) => http.put('/users/me', body).then(data)
 };
 
 export const auth = {

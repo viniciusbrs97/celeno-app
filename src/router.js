@@ -11,6 +11,7 @@ import PatientPage from './pages/PatientPage.vue';
 import PatientsPage from './pages/PatientsPage.vue';
 import ReportPage from './pages/ReportPage.vue';
 import PensPage from './pages/PensPage.vue';
+import ProfilePage from './pages/ProfilePage.vue';
 import { homeRoute, useSessionStore } from './stores/session';
 
 const routes = [
@@ -40,6 +41,7 @@ const routes = [
   },
   { path: '/canetas', name: 'pens', component: PensPage, meta: { title: 'Canetas', doctor: true } },
   { path: '/acessos', name: 'accesses', component: AccessesPage, meta: { title: 'Acessos', doctor: true } },
+  { path: '/perfil', name: 'profile', component: ProfilePage, meta: { title: 'Meu perfil' } },
   { path: '/:pathMatch(.*)*', redirect: { name: 'home' } }
 ];
 

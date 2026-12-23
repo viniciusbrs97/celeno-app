@@ -10,7 +10,7 @@
         <strong>{{ me?.name }}</strong>
         <span class="ghost">{{ me?.email }}</span>
       </div>
-      <router-link role="menuitem" class="item" to="/perfil" @click="open = false">Meu perfil</router-link>
+      <router-link role="menuitem" class="item" :to="{ name: 'profile' }" @click="open = false">Meu perfil</router-link>
       <button role="menuitem" type="button" class="item" @click="logOut">Sair</button>
     </div>
   </div>

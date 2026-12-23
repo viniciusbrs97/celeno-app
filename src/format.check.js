@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 
 import {
-  KEPT, accessLabel, followUpPayload, formatDate, formatDateTime, formatDecimal, formatDoses, matchesFilter, parseDecimal, passwordProblem,
+  KEPT, accessLabel, followUpPayload, formatDate, formatDateTime, formatDecimal, formatDoses, matchesFilter, newPasswordProblem, parseDecimal, passwordProblem, profilePayload,
   patientPayload, penPayload, whatsappLink
 } from './format.js';
 
@@ -76,3 +76,15 @@ assert.equal(accessLabel({ action: 'patient-read', patientName: 'Maria Souza' })
 // A caneta que ficou salva não vai no PUT: a API a mantém.
 assert.deepEqual(followUpPayload({ date: '2026-12-23', weightKg: '94,5', penId: KEPT, doseMg: null }),
                  { date: '2026-12-23', weightKg: 94.5 });
+
+// O perfil: a senha nova é opcional; vazia, não muda o login.
+assert.deepEqual(
+  profilePayload({ name: ' Ana ', email: ' Ana@X.com ', currentPassword: 'segredo123', newPassword: '', confirmation: '' }),
+  { name: 'Ana', email: 'Ana@X.com', currentPassword: 'segredo123', newPassword: null }
+);
+assert.equal(profilePayload({ name: 'Ana', email: 'a@x.com', currentPassword: 's', newPassword: 'nova-senha-1',
+                              confirmation: 'nova-senha-1' }).newPassword, 'nova-senha-1');
+assert.equal(newPasswordProblem('', ''), '');
+assert.equal(newPasswordProblem('', 'abc'), 'As senhas não batem.');
+assert.equal(newPasswordProblem('curta', 'curta'), 'A senha precisa de 8 caracteres ou mais.');
+assert.equal(newPasswordProblem('nova-senha-1', 'nova-senha-1'), '');

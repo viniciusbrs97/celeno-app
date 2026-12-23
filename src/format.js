@@ -96,6 +96,18 @@ export const passwordProblem = (password, confirmation) => {
   return '';
 };
 
+/** O corpo do PUT /users/me: o nome e o e-mail aparados; a senha nova vazia é nenhuma (o login não muda). */
+export const profilePayload = (form) => ({
+  name: form.name.trim(), email: form.email.trim(), currentPassword: form.currentPassword,
+  newPassword: form.newPassword || null
+});
+
+/** A senha nova é opcional: com as duas vazias, nada a dizer; só a repetição preenchida não bate. */
+export const newPasswordProblem = (newPassword, confirmation) => {
+  if (!newPassword) return confirmation ? 'As senhas não batem.' : '';
+  return passwordProblem(newPassword, confirmation);
+};
+
 /** Um acesso, numa frase: o login ou a leitura da ficha de um paciente. */
 export const accessLabel = (access) => {
   if (access.action === 'login') return 'Entrou no sistema';
