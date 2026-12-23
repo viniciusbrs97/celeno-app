@@ -1,0 +1,14 @@
+// As cores que o JS precisa (o tema do Vuetify, o botão do SweetAlert), lidas do design system:
+// nenhum hex mora no JS.  import colors from '@/assets/scss/colors.module.scss';
+@use "./variables" as *;
+
+:export {
+  primary: $primary-600;
+  primaryDark: $primary-900;
+  error: $feedback-error;
+  text: $neutral-900;
+  textSecondary: $neutral-800;
+  divider: $neutral-300;
+  fontFamily: $font-family-base;
+  white: $neutral-white;
+}
