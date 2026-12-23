@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 
 import {
-  accessLabel, followUpPayload, formatDate, formatDateTime, formatDecimal, formatDoses, matchesFilter, parseDecimal, passwordProblem,
+  KEPT, accessLabel, followUpPayload, formatDate, formatDateTime, formatDecimal, formatDoses, matchesFilter, parseDecimal, passwordProblem,
   patientPayload, penPayload, whatsappLink
 } from './format.js';
 
@@ -72,3 +72,7 @@ assert.equal(passwordProblem('segredo123', 'segredo123'), '');
 // O registro de acessos, numa frase.
 assert.equal(accessLabel({ action: 'login' }), 'Entrou no sistema');
 assert.equal(accessLabel({ action: 'patient-read', patientName: 'Maria Souza' }), 'Abriu os dados de Maria Souza');
+
+// A caneta que ficou salva não vai no PUT: a API a mantém.
+assert.deepEqual(followUpPayload({ date: '2026-12-23', weightKg: '94,5', penId: KEPT, doseMg: null }),
+                 { date: '2026-12-23', weightKg: 94.5 });

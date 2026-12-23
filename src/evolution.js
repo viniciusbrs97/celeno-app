@@ -2,6 +2,7 @@
  * A evolução do paciente, sem Vue: as séries do gráfico, a redução no período e a caneta que o formulário
  * sugere. `node src/evolution.check.js` testa.
  */
+import { KEPT } from './format.js';
 
 /** Os lançamentos em ordem de data: a API já manda assim, mas a conta não depende disso. */
 export const byDate = (followUps) => [...followUps].sort((first, second) => first.date.localeCompare(second.date));
@@ -45,4 +46,14 @@ export const period = (followUps) => {
   if (!followUps.length) return null;
   const ordered = byDate(followUps);
   return { from: ordered[0].date, to: ordered.at(-1).date };
+};
+
+/** A caneta de um lançamento no formulário de edição, { penId, doseMg }: a do catálogo, achada pela marca, quando ela
+ * ainda tem aquela dose; senão { penId: KEPT }, a que ficou salva, que o PUT não reescreve. */
+export const penOf = (followUp, pens) => {
+  if (!followUp.penBrand) return { penId: null, doseMg: null };
+  const brand = followUp.penBrand.toLocaleLowerCase('pt-BR');
+  const pen = pens.find((candidate) => candidate.brand.toLocaleLowerCase('pt-BR') === brand);
+  if (!pen?.dosesMg.includes(followUp.penDoseMg)) return { penId: KEPT, doseMg: null };
+  return { penId: pen.id, doseMg: followUp.penDoseMg };
 };

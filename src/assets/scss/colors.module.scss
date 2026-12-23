@@ -1,5 +1,6 @@
 // As cores que o JS precisa (o tema do Vuetify, o botão do SweetAlert), lidas do design system:
 // nenhum hex mora no JS.  import colors from '@/assets/scss/colors.module.scss';
+@use "sass:map";
 @use "./variables" as *;
 
 :export {
@@ -14,4 +15,5 @@
   seriesWeight: $series-weight;
   seriesBmi: $series-bmi;
   seriesDose: $series-dose;
+  breakpointMobile: map.get($breakpoints, 'mobile');
 }

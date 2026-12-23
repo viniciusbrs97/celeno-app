@@ -1,7 +1,8 @@
 // node src/evolution.check.js — sai em silêncio se tudo bate.
 import assert from 'node:assert/strict';
 
-import { chartSeries, defaultPen, period, reduction } from './evolution.js';
+import { chartSeries, defaultPen, penOf, period, reduction } from './evolution.js';
+import { KEPT } from './format.js';
 
 // Dois lançamentos fora de ordem: o primeiro sem caneta.
 const november = { date: '2026-11-01', weightKg: 94.5, bmi: 34.7, penBrand: 'Ozempic', penDoseMg: 0.5 };
@@ -29,3 +30,10 @@ assert.deepEqual(defaultPen([november, october], [{ id: 3, brand: 'OZEMPIC', dos
 // O período do relatório: a primeira e a última data; sem lançamento, nada.
 assert.equal(period([]), null);
 assert.deepEqual(period([november, october]), { from: '2026-10-01', to: '2026-11-01' });
+
+// A caneta de um lançamento no formulário de edição: a do catálogo quando ela ainda tem aquela dose; senão a que
+// ficou salva (KEPT), que o PUT não reescreve.
+assert.deepEqual(penOf(october, pens), { penId: null, doseMg: null });
+assert.deepEqual(penOf(november, pens), { penId: 3, doseMg: 0.5 });
+assert.deepEqual(penOf(november, [{ id: 3, brand: 'OZEMPIC', dosesMg: [1] }]), { penId: KEPT, doseMg: null });
+assert.deepEqual(penOf(november, []), { penId: KEPT, doseMg: null });

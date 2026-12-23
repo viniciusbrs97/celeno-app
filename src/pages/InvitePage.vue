@@ -3,7 +3,10 @@
     <div class="card">
       <h1 class="h">Celeno</h1>
       <p v-if="loading" class="hint">Abrindo o convite…</p>
-      <p v-else-if="loadError" class="err">{{ loadError }}</p>
+      <template v-else-if="loadError">
+        <p class="err">{{ loadError }}</p>
+        <router-link v-if="used" class="btn" :to="{ name: 'login' }">Já tenho acesso: entrar com e-mail e senha</router-link>
+      </template>
 
       <form v-else @submit.prevent="submit">
         <p class="hello">Olá, {{ firstName }}</p>
@@ -56,7 +59,7 @@ const TERM = [
 export default {
   data() {
     return {
-      TERM, firstName: '', loading: true, loadError: '',
+      TERM, firstName: '', loading: true, loadError: '', used: false,
       consent: false, password: '', confirmation: '', error: '', sending: false
     };
   },
@@ -69,9 +72,18 @@ export default {
         ({ firstName: this.firstName } = await invites.get(this.$route.params.token));
       } catch (error) {
         this.loadError = error.message;
+        if (error.status === 404) await this.goInIfLoggedIn();
       } finally {
         this.loading = false;
       }
+    },
+    // O paciente volta pelo link da conversa do WhatsApp, o único endereço que ele tem: com sessão, vai para a
+    // página dele; sem, o link usado ou vencido oferece o login.
+    async goInIfLoggedIn() {
+      const session = useSessionStore();
+      await session.load();
+      if (session.me) this.$router.replace(homeRoute(session.me));
+      else this.used = true;
     },
     async submit() {
       this.error = passwordProblem(this.password, this.confirmation);
@@ -100,6 +112,7 @@ export default {
   background: $neutral-white; border-radius: $radius-lg; box-shadow: $shadow-card;
 }
 form { display: flex; flex-direction: column; gap: $space-4; }
+.card > .btn { margin-top: $space-3; }
 .hello { font-size: $font-size-title; font-weight: $font-weight-bold; margin: $space-3 0 0; }
 .hint { margin: 0; }
 .term { padding: $space-4; border: 1px solid $neutral-300; border-radius: $radius-md; }

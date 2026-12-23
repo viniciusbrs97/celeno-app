@@ -46,7 +46,7 @@ export default {
         legend: { position: 'top' },
         xaxis: { type: 'datetime', labels: { datetimeUTC: true, format: 'dd/MM/yy' } },
         yaxis: yaxes(false),
-        responsive: [{ breakpoint: 600, options: { yaxis: yaxes(true) } }],
+        responsive: [{ breakpoint: parseInt(colors.breakpointMobile, 10), options: { yaxis: yaxes(true) } }],
         tooltip: {
           shared: true,
           x: { format: 'dd/MM/yyyy' },

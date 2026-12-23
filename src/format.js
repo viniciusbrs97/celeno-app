@@ -59,13 +59,16 @@ export const formatDoses = (dosesMg) => {
   return `${dosesMg.map((dose) => DOSE.format(dose)).join(' · ')} mg`;
 };
 
-/** O corpo do POST e do PUT do lançamento: o peso com vírgula vira número; sem caneta, sem dose. */
-export const followUpPayload = (form) => ({
-  date: form.date,
-  weightKg: parseDecimal(form.weightKg),
-  penId: form.penId ?? null,
-  doseMg: form.penId ? form.doseMg : null
-});
+/** No formulário de edição, a caneta que ficou salva no lançamento e saiu do catálogo (ou perdeu aquela dose). */
+export const KEPT = 'kept';
+
+/** O corpo do POST e do PUT do lançamento: o peso com vírgula vira número; sem caneta, sem dose. Com KEPT, a caneta
+ * fica de fora e a API mantém a salva. */
+export const followUpPayload = (form) => {
+  const body = { date: form.date, weightKg: parseDecimal(form.weightKg) };
+  if (form.penId === KEPT) return body;
+  return { ...body, penId: form.penId ?? null, doseMg: form.penId ? form.doseMg : null };
+};
 
 /** Hoje em 'aaaa-mm-dd', no fuso da unidade: o padrão do campo de data do lançamento. */
 export const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });

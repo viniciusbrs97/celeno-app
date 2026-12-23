@@ -19,20 +19,18 @@
           <label for="penId">Caneta</label>
           <select id="penId" v-model="form.penId" class="in" @change="form.doseMg = null">
             <option :value="null">Sem caneta</option>
+            <option v-if="kept" :value="KEPT">{{ kept }} (fora do cadastro)</option>
             <option v-for="pen in pens" :key="pen.id" :value="pen.id">{{ pen.brand }}</option>
           </select>
         </div>
         <div class="field">
-          <label for="doseMg">Dose <span v-if="form.penId" class="req">*</span></label>
-          <select id="doseMg" v-model="form.doseMg" class="in" :disabled="!form.penId" :required="Boolean(form.penId)">
+          <label for="doseMg">Dose <span v-if="choosingDose" class="req">*</span></label>
+          <select id="doseMg" v-model="form.doseMg" class="in" :disabled="!choosingDose" :required="choosingDose">
             <option :value="null">—</option>
             <option v-for="dose in dosesOfChosenPen" :key="dose" :value="dose">{{ formatDoses([dose]) }}</option>
           </select>
         </div>
       </div>
-      <p v-if="lostPen && !form.penId" class="ghost">
-        A caneta {{ lostPen }} saiu do cadastro: salvando sem escolher outra, este lançamento fica sem caneta.
-      </p>
       <p v-if="error" class="err">{{ error }}</p>
       <div class="actions">
         <button class="btn" type="submit" :disabled="sending">{{ sending ? 'Salvando…' : 'Salvar' }}</button>
@@ -74,8 +72,8 @@
 <script>
 /** Os lançamentos do paciente, o mais recente em cima. A médica lança, edita e apaga; o paciente só lê. */
 import { followUps as followUpsApi, patients as patientsApi } from '@/api';
-import { byDate, defaultPen } from '@/evolution';
-import { followUpPayload, formatDate, formatDecimal, formatDoses, today } from '@/format';
+import { byDate, defaultPen, penOf } from '@/evolution';
+import { KEPT, followUpPayload, formatDate, formatDecimal, formatDoses, today } from '@/format';
 import { fire } from '@/plugins/swal';
 
 export default {
@@ -87,11 +85,14 @@ export default {
   },
   emits: ['changed'],
   data() {
-    return { form: null, editing: null, lostPen: '', error: '', sending: false };
+    return { KEPT, form: null, editing: null, kept: '', error: '', sending: false };
   },
   computed: {
     newestFirst() {
       return byDate(this.followUps).reverse();
+    },
+    choosingDose() {
+      return Boolean(this.form.penId) && this.form.penId !== KEPT;
     },
     dosesOfChosenPen() {
       return this.pens.find((pen) => pen.id === this.form.penId)?.dosesMg || [];
@@ -109,20 +110,16 @@ export default {
     startNew() {
       const suggested = defaultPen(this.followUps, this.pens) || { penId: null, doseMg: null };
       this.editing = null;
-      this.lostPen = '';
+      this.kept = '';
       this.error = '';
       this.form = { date: today(), weightKg: '', ...suggested };
     },
     startEdit(followUp) {
-      const brand = (followUp.penBrand || '').toLocaleLowerCase('pt-BR');
-      const pen = this.pens.find((candidate) => candidate.brand.toLocaleLowerCase('pt-BR') === brand);
+      const pen = penOf(followUp, this.pens);
       this.editing = followUp;
-      this.lostPen = followUp.penBrand && !pen ? this.penLabel(followUp) : '';
+      this.kept = pen.penId === KEPT ? this.penLabel(followUp) : '';
       this.error = '';
-      this.form = {
-        date: followUp.date, weightKg: formatDecimal(followUp.weightKg, 1),
-        penId: pen?.id ?? null, doseMg: pen ? followUp.penDoseMg : null
-      };
+      this.form = { date: followUp.date, weightKg: formatDecimal(followUp.weightKg, 1), ...pen };
     },
     async submit() {
       this.error = '';
@@ -172,7 +169,7 @@ export default {
 .table th { @include font-overline; color: $neutral-700; text-align: left; padding: $space-2 $space-3; }
 .table td { padding: $space-2 $space-3; border-top: 1px solid $neutral-300; vertical-align: middle; }
 .table .num { text-align: right; font-variant-numeric: tabular-nums; }
-@media (max-width: 480px) {
+@include below('mobile') {
   .table th, .table td { padding-left: $space-1; padding-right: $space-1; }
 }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
