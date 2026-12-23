@@ -13,8 +13,15 @@ assert.equal(sentenceFor(503, null), 'A API quebrou nessa chamada.');
 assert.equal(sentenceFor(409, null), 'A chamada falhou.');
 assert.equal(sentenceFor(404, 'codigo-que-a-api-inventou'), 'A chamada falhou.');
 
+// A recusa que traz um número no corpo: a frase usa o número.
+assert.equal(sentenceFor(409, 'in-use', { patients: 1 }), 'Está na ficha de 1 paciente.');
+assert.equal(sentenceFor(409, 'in-use', { patients: 2 }), 'Está na ficha de 2 pacientes.');
+assert.equal(sentenceFor(409, 'medication-taken'), 'Esse nome já está na lista.');
+assert.equal(sentenceFor(422, 'not-a-pen'), 'No lançamento, escolha uma caneta.');
+
 // Nenhuma frase fica vazia nem termina sem ponto: ela é lida na tela.
-Object.entries(SENTENCES).forEach(([code, sentence]) => {
+Object.entries(SENTENCES).forEach(([code, entry]) => {
+  const sentence = typeof entry === 'function' ? entry({ patients: 2 }) : entry;
   assert.ok(sentence.length > 0, `${code} sem frase`);
   assert.ok(/[.!?]$/.test(sentence), `${code} sem pontuação final`);
 });

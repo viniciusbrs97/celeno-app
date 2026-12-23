@@ -45,19 +45,57 @@ export const patientPayload = (form) => ({
   nutritionist: Boolean(form.nutritionist)
 });
 
-/** O corpo do POST e do PUT da caneta: as doses vêm num texto, separadas por ponto e vírgula ('0,25; 0,5; 1'). */
-export const penPayload = (form) => ({
-  brand: form.brand.trim(),
-  dosesMg: form.doses.split(';').map(parseDecimal).filter((dose) => dose !== null)
+const route = (value, label) => ({
+  value, label, short: label.toLocaleLowerCase('pt-BR').replace(' (', ', ').replace(')', '')
 });
+
+/** As vias da medicação geral, na ordem do formulário; `short` é a do rótulo ('oral, comprimidos'). */
+export const ROUTES = [
+  route('subcutaneous', 'Subcutânea'), route('oral_drops', 'Oral (gotas)'), route('oral_tablets', 'Oral (comprimidos)'),
+  route('intramuscular', 'Intramuscular'), route('transdermal', 'Transdérmica'), route('sublingual', 'Sublingual'),
+  route('intravenous', 'Intravenosa'), route('topical', 'Tópica')
+];
+
+export const UNITS = ['mg', 'mcg', 'mg/mL', 'UI', 'mcg/h', '%'];
+
+/** O corpo do POST e do PUT da medicação: as concentrações vêm num texto, separadas por ponto e vírgula
+ * ('0,25; 0,5; 1'). A caneta não manda via nem unidade (a API grava subcutânea, em mg); a geral sem concentração não
+ * manda unidade. */
+export const medicationPayload = (form) => {
+  const pen = form.category === 'pen';
+  const concentrations = form.concentrations.split(';').map(parseDecimal).filter((value) => value !== null);
+  return {
+    category: form.category,
+    name: form.name.trim(),
+    route: pen ? null : form.route || null,
+    unit: pen || !concentrations.length ? null : form.unit || null,
+    concentrations
+  };
+};
 
 const DOSE = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
 
-/** [0.25, 0.5, 1] → '0,25 · 0,5 · 1 mg'. */
-export const formatDoses = (dosesMg) => {
-  if (!dosesMg.length) return '—';
-  return `${dosesMg.map((dose) => DOSE.format(dose)).join(' · ')} mg`;
+/** { unit: 'mg', concentrations: [0.25, 0.5, 1] } → '0,25 · 0,5 · 1 mg'; sem nenhuma, o travessão. */
+export const formatConcentrations = ({ unit, concentrations }) => {
+  if (!concentrations.length) return '—';
+  return `${concentrations.map((value) => DOSE.format(value)).join(' · ')} ${unit}`;
 };
+
+/** [0.25, 3, 1000] → '0,25; 3; 1000': o campo do formulário de edição, que o medicationPayload lê de volta. */
+export const concentrationsText = (concentrations) => concentrations.map((value) => String(value).replace('.', ',')).join('; ');
+
+/** As doses de uma caneta, sempre em mg: [0.5] → '0,5 mg'. */
+export const formatDoses = (dosesMg) => formatConcentrations({ unit: 'mg', concentrations: dosesMg });
+
+/** 'Ozempic (caneta)' ou 'Rybelsus (oral, comprimidos)': como a medicação aparece na ficha. */
+export const medicationLabel = (medication) => {
+  if (medication.category === 'pen') return `${medication.name} (caneta)`;
+  const found = ROUTES.find((candidate) => candidate.value === medication.route);
+  return `${medication.name} (${found?.short ?? medication.route})`;
+};
+
+/** A recusa de apagar da lista o que está em alguma ficha. */
+export const inUseSentence = (patients) => `Está na ficha de ${patients} ${patients === 1 ? 'paciente' : 'pacientes'}.`;
 
 /** No formulário de edição, a caneta que ficou salva no lançamento e saiu do catálogo (ou perdeu aquela dose). */
 export const KEPT = 'kept';

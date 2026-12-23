@@ -20,7 +20,7 @@
           <select id="penId" v-model="form.penId" class="in" @change="form.doseMg = null">
             <option :value="null">Sem caneta</option>
             <option v-if="kept" :value="KEPT">{{ kept }} (fora do cadastro)</option>
-            <option v-for="pen in pens" :key="pen.id" :value="pen.id">{{ pen.brand }}</option>
+            <option v-for="pen in pens" :key="pen.id" :value="pen.id">{{ pen.name }}</option>
           </select>
         </div>
         <div class="field">
@@ -95,7 +95,7 @@ export default {
       return Boolean(this.form.penId) && this.form.penId !== KEPT;
     },
     dosesOfChosenPen() {
-      return this.pens.find((pen) => pen.id === this.form.penId)?.dosesMg || [];
+      return this.pens.find((pen) => pen.id === this.form.penId)?.concentrations || [];
     }
   },
   methods: {

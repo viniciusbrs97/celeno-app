@@ -12,7 +12,7 @@
  */
 import { mapStores } from 'pinia';
 
-import { patients as patientsApi, pens as pensApi } from '@/api';
+import { medications as medicationsApi, patients as patientsApi } from '@/api';
 import PageState from '@/components/PageState.vue';
 import PatientForm from '@/components/patient/PatientForm.vue';
 import PatientRead from '@/components/patient/PatientRead.vue';
@@ -50,16 +50,20 @@ export default {
     async load() {
       if (!this.patientId) return;
       try {
-        // As canetas são o catálogo da médica: o paciente não as pede.
+        // As canetas são da lista da médica: o paciente não as pede. O lançamento só escolhe caneta.
         const [patient, followUps, pens] = await Promise.all([
           patientsApi.get(this.patientId),
           this.view === 'read' ? patientsApi.followUps(this.patientId) : [],
-          this.view === 'read' && this.isDoctor ? pensApi.list() : []
+          this.view === 'read' && this.isDoctor ? this.loadPens() : []
         ]);
         Object.assign(this, { patient, followUps, pens });
       } catch (error) {
         this.loadError = error.message;
       }
+    },
+    async loadPens() {
+      const all = await medicationsApi.list();
+      return all.filter((medication) => medication.category === 'pen');
     },
     async loadFollowUps() {
       try {

@@ -2,8 +2,10 @@
 import assert from 'node:assert/strict';
 
 import {
-  KEPT, accessLabel, brandLine, followUpPayload, formatDate, formatDateTime, formatDecimal, formatDoses, matchesFilter, newPasswordProblem, parseDecimal, passwordProblem, profilePayload,
-  patientPayload, penPayload, whatsappLink
+  KEPT, ROUTES, accessLabel, brandLine, followUpPayload, formatConcentrations, formatDate, formatDateTime, formatDecimal,
+  formatDoses,
+  concentrationsText, inUseSentence, matchesFilter, medicationLabel, medicationPayload, newPasswordProblem, parseDecimal, passwordProblem,
+  profilePayload, patientPayload, whatsappLink
 } from './format.js';
 
 // O filtro das listas: pelo nome, sem diferença de maiúscula nem acento.
@@ -45,11 +47,39 @@ assert.deepEqual(
     nutritionist: true }
 );
 
-// As doses da caneta: digitadas separadas por ponto e vírgula, mostradas sem zero à direita.
-assert.deepEqual(penPayload({ brand: ' Ozempic ', doses: '0,25; 0,5;1;' }), { brand: 'Ozempic', dosesMg: [0.25, 0.5, 1] });
-assert.deepEqual(penPayload({ brand: 'X', doses: 'abc; 2,5' }), { brand: 'X', dosesMg: [2.5] });
-assert.equal(formatDoses([0.25, 0.5, 1]), '0,25 · 0,5 · 1 mg');
-assert.equal(formatDoses([]), '—');
+// A medicação: as concentrações digitadas separadas por ponto e vírgula. A caneta não manda via nem unidade (a API
+// grava subcutânea, em mg); a geral sem concentração não manda unidade.
+assert.deepEqual(
+  medicationPayload({ category: 'general', name: ' Dipirona ', route: 'oral_drops', unit: 'mg/mL', concentrations: '500' }),
+  { category: 'general', name: 'Dipirona', route: 'oral_drops', unit: 'mg/mL', concentrations: [500] }
+);
+assert.deepEqual(
+  medicationPayload({ category: 'general', name: 'Hipoglós', route: 'topical', unit: 'mg', concentrations: '' }),
+  { category: 'general', name: 'Hipoglós', route: 'topical', unit: null, concentrations: [] }
+);
+assert.deepEqual(
+  medicationPayload({ category: 'pen', name: 'Ozempic', route: 'topical', unit: '%', concentrations: '0,25; 0,5;1;abc' }),
+  { category: 'pen', name: 'Ozempic', route: null, unit: null, concentrations: [0.25, 0.5, 1] }
+);
+assert.equal(formatConcentrations({ unit: 'mg', concentrations: [0.25, 0.5, 1] }), '0,25 · 0,5 · 1 mg');
+assert.equal(formatConcentrations({ unit: null, concentrations: [] }), '—');
+assert.equal(formatDoses([0.5]), '0,5 mg');
+// No formulário de edição, as concentrações voltam ao texto sem separador de milhar: '1.000' seria lido como 1.
+assert.equal(concentrationsText([0.25, 3, 1000]), '0,25; 3; 1000');
+assert.deepEqual(
+  medicationPayload({ category: 'general', name: 'Metformina', route: 'oral_tablets', unit: 'mg',
+    concentrations: concentrationsText([500, 850, 1000]) }).concentrations,
+  [500, 850, 1000]
+);
+assert.equal(formatConcentrations({ unit: 'mg', concentrations: [1000] }), '1.000 mg');
+assert.equal(medicationLabel({ name: 'Rybelsus', category: 'general', route: 'oral_tablets' }), 'Rybelsus (oral, comprimidos)');
+assert.equal(medicationLabel({ name: 'Ozempic', category: 'pen', route: 'subcutaneous' }), 'Ozempic (caneta)');
+assert.deepEqual(ROUTES.map((route) => route.value), [
+  'subcutaneous', 'oral_drops', 'oral_tablets', 'intramuscular', 'transdermal', 'sublingual', 'intravenous', 'topical'
+]);
+assert.equal(ROUTES[1].label, 'Oral (gotas)');
+assert.equal(inUseSentence(1), 'Está na ficha de 1 paciente.');
+assert.equal(inUseSentence(3), 'Está na ficha de 3 pacientes.');
 
 // O corpo do lançamento: peso com vírgula vira número; sem caneta, sem dose.
 assert.deepEqual(followUpPayload({ date: '2026-12-23', weightKg: '94,5', penId: 3, doseMg: 0.5 }),

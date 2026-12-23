@@ -36,7 +36,7 @@ export const patients = {
   invite: (patientId) => http.post(`/patients/${patientId}/invite`).then(data),
   /** Em ordem de data, cada um com o `bmi`. */
   followUps: (patientId) => http.get(`/patients/${patientId}/follow-ups`).then(data),
-  /** O corpo é o followUpPayload (format.js). 409 follow-up-date-taken, 422 pen-dose-not-found. */
+  /** O corpo é o followUpPayload (format.js). 409 follow-up-date-taken, 422 pen-dose-not-found, 422 not-a-pen. */
   addFollowUp: (patientId, body) => http.post(`/patients/${patientId}/follow-ups`, body).then(data)
 };
 
@@ -45,14 +45,16 @@ export const followUps = {
   remove: (followUpId) => http.delete(`/follow-ups/${followUpId}`)
 };
 
-export const pens = {
-  /** { id, brand, dosesMg }, com as doses em ordem. */
-  list: () => http.get('/pens').then(data),
-  /** O corpo é o penPayload (format.js). 409 pen-brand-taken. */
-  create: (body) => http.post('/pens', body).then(data),
-  update: (penId, body) => http.put(`/pens/${penId}`, body).then(data),
-  /** Sempre pode: os lançamentos guardam a marca e a dose. */
-  remove: (penId) => http.delete(`/pens/${penId}`)
+export const medications = {
+  /** { id, category ('pen' ou 'general'), name, route, unit, concentrations }: as canetas primeiro, depois pelo nome;
+   * as concentrações em ordem. */
+  list: () => http.get('/medications').then(data),
+  /** O corpo é o medicationPayload (format.js). 409 medication-taken (o mesmo nome e a mesma via);
+   * 422 invalid-medication. */
+  create: (body) => http.post('/medications', body).then(data),
+  update: (medicationId, body) => http.put(`/medications/${medicationId}`, body).then(data),
+  /** 409 in-use, com `patients`, enquanto alguma ficha tem a medicação. Os lançamentos guardam o nome e a dose. */
+  remove: (medicationId) => http.delete(`/medications/${medicationId}`)
 };
 
 export const invites = {

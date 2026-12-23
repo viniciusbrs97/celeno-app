@@ -7,10 +7,10 @@ import { createRouter, createWebHistory } from 'vue-router';
 import AccessesPage from './pages/AccessesPage.vue';
 import InvitePage from './pages/InvitePage.vue';
 import LoginPage from './pages/LoginPage.vue';
+import MedicationsPage from './pages/MedicationsPage.vue';
 import PatientPage from './pages/PatientPage.vue';
 import PatientsPage from './pages/PatientsPage.vue';
 import ReportPage from './pages/ReportPage.vue';
-import PensPage from './pages/PensPage.vue';
 import ProfilePage from './pages/ProfilePage.vue';
 import { homeRoute, useSessionStore } from './stores/session';
 
@@ -39,7 +39,9 @@ const routes = [
     path: '/pacientes/:patientId(\\d+)/relatorio', name: 'patient-report', component: ReportPage,
     meta: { title: 'Relatório' }
   },
-  { path: '/canetas', name: 'pens', component: PensPage, meta: { title: 'Canetas', doctor: true } },
+  {
+    path: '/medicacoes', name: 'medications', component: MedicationsPage, meta: { title: 'Medicações', doctor: true }
+  },
   { path: '/acessos', name: 'accesses', component: AccessesPage, meta: { title: 'Acessos', doctor: true } },
   { path: '/perfil', name: 'profile', component: ProfilePage, meta: { title: 'Meu perfil' } },
   { path: '/:pathMatch(.*)*', redirect: { name: 'home' } }

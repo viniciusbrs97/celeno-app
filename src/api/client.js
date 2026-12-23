@@ -10,6 +10,8 @@
  */
 import axios from 'axios';
 
+import { inUseSentence } from '../format.js';
+
 export const http = axios.create({
   baseURL: import.meta.env?.VITE_API_URL || '/api', // ?.: o npm run check roda no Node, sem o Vite
   withCredentials: true,
@@ -29,7 +31,8 @@ export class ApiError extends Error {
   }
 }
 
-/** Uma frase por `errorCode` da API. Código novo na API = linha nova aqui. */
+/** Uma frase por `errorCode` da API. Código novo na API = linha nova aqui. A frase que depende do corpo da recusa é
+ * uma função dele. */
 export const SENTENCES = {
   'patient-not-found': 'Paciente não encontrado.',
   'patient-email-missing': 'Cadastre o e-mail do paciente para convidar.',
@@ -37,9 +40,12 @@ export const SENTENCES = {
   'follow-up-not-found': 'Lançamento não encontrado.',
   'follow-up-date-taken': 'Já existe um lançamento nessa data.',
   'follow-up-date-in-future': 'A data do lançamento não pode ser no futuro.',
-  'pen-not-found': 'Caneta não encontrada.',
-  'pen-brand-taken': 'Essa marca de caneta já está cadastrada.',
+  'medication-not-found': 'Medicação não encontrada.',
+  'medication-taken': 'Esse nome já está na lista.',
+  'invalid-medication': 'Confira a via, a unidade e as concentrações.',
+  'not-a-pen': 'No lançamento, escolha uma caneta.',
   'pen-dose-not-found': 'Essa caneta não tem essa dose.',
+  'in-use': (data) => inUseSentence(data?.patients),
   'invite-not-found': 'Este link não vale mais. Peça um novo à sua médica.',
   'not-allowed': 'Você não tem acesso a isso.',
   'email-already-registered': 'Esse e-mail já é de outra pessoa: cada pessoa precisa do seu.',
@@ -51,8 +57,9 @@ export const SENTENCES = {
 };
 
 /** A frase que a tela mostra: a do código, ou a do status quando o código é desconhecido. */
-export const sentenceFor = (status, code) => {
+export const sentenceFor = (status, code, data = null) => {
   const known = SENTENCES[code];
+  if (typeof known === 'function') return known(data);
   if (known) return known;
   if (status === 0) return 'A API não respondeu. Tente de novo em instantes.';
   if (status === 401) return 'Sessão expirada — entre de novo.';
@@ -67,7 +74,7 @@ http.interceptors.response.use(
     const status = error.response?.status ?? 0;
     const code = error.response?.data?.errorCode ?? null;
     return Promise.reject(new ApiError({
-      status, code, message: sentenceFor(status, code), data: error.response?.data ?? null
+      status, code, message: sentenceFor(status, code, error.response?.data), data: error.response?.data ?? null
     }));
   }
 );
