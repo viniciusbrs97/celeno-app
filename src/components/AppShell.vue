@@ -13,10 +13,7 @@
           </router-link>
         </nav>
         <div class="grow" />
-        <button type="button" class="me" :title="`Sair (${sessionStore.me?.name || ''})`"
-                :aria-label="`Sair: ${sessionStore.me?.name || ''}`" @click="logOut">
-          {{ initials(sessionStore.me?.name) }}
-        </button>
+        <UserMenu />
       </header>
 
       <main class="body">
@@ -28,11 +25,11 @@
 </template>
 
 <script>
-/** A moldura: cabeçalho com as seções da médica; o paciente só tem a marca e o sair. */
+/** A moldura: cabeçalho com as seções da médica e o menu de quem está logado; o paciente só tem a marca e o menu. */
 import { mapStores } from 'pinia';
 
-import { fire } from '@/plugins/swal';
-import { homeRoute, initials, useSessionStore } from '@/stores/session';
+import UserMenu from '@/components/UserMenu.vue';
+import { homeRoute, useSessionStore } from '@/stores/session';
 
 const SECTIONS = [
   { label: 'Pacientes', to: { name: 'patients' }, root: '/pacientes' },
@@ -41,6 +38,7 @@ const SECTIONS = [
 ];
 
 export default {
+  components: { UserMenu },
   computed: {
     ...mapStores(useSessionStore),
     sections() {
@@ -52,17 +50,8 @@ export default {
     }
   },
   methods: {
-    initials,
     isOn(section) {
       return this.$route.path.startsWith(section.root);
-    },
-    async logOut() {
-      try {
-        await this.sessionStore.logOut();
-        this.$router.push({ name: 'login' });
-      } catch (error) {
-        fire({ icon: 'error', title: 'Não foi possível sair', text: error.message });
-      }
     }
   }
 };
@@ -84,11 +73,6 @@ export default {
 .sec:hover { background: $neutral-100; color: $neutral-900; }
 .sec.on { background: $primary-900; color: $neutral-white; }
 .grow { flex: 1; }
-.me {
-  width: 36px; height: 36px; border-radius: $radius-pill; background: $primary-900; color: $neutral-white;
-  display: inline-flex; align-items: center; justify-content: center;
-  font-family: inherit; font-weight: $font-weight-bold; font-size: $font-size-label; border: 0; cursor: pointer;
-}
 .body { flex: 1; width: 100%; max-width: 980px; margin: 0 auto; padding: $space-5; }
 @include below('tablet') {
   .body { padding: $space-4; }

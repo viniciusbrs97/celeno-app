@@ -24,13 +24,12 @@
 
         <div class="field">
           <label for="password">Crie uma senha</label>
-          <input id="password" v-model="password" class="in" type="password" autocomplete="new-password" required>
+          <PasswordInput id="password" v-model="password" autocomplete="new-password" required />
           <span class="ghost">8 caracteres ou mais.</span>
         </div>
         <div class="field">
           <label for="confirmation">Repita a senha</label>
-          <input id="confirmation" v-model="confirmation" class="in" type="password" autocomplete="new-password"
-                 required>
+          <PasswordInput id="confirmation" v-model="confirmation" autocomplete="new-password" required />
         </div>
 
         <p v-if="error" class="err">{{ error }}</p>
@@ -45,6 +44,7 @@
 <script>
 /** O convite, aberto pelo paciente: o termo, o aceite e a senha. Ao criar, já entra logado na própria página. */
 import { invites } from '@/api';
+import PasswordInput from '@/components/PasswordInput.vue';
 import { passwordProblem } from '@/format';
 import { homeRoute, useSessionStore } from '@/stores/session';
 
@@ -57,6 +57,7 @@ const TERM = [
 ];
 
 export default {
+  components: { PasswordInput },
   data() {
     return {
       TERM, firstName: '', loading: true, loadError: '', used: false,
