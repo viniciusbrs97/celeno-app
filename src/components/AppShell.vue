@@ -5,6 +5,7 @@
       <header class="top no-print">
         <router-link :to="home" class="brand">
           <span class="h">Celeno</span>
+          <span v-if="line" class="line">{{ line }}</span>
         </router-link>
         <nav aria-label="Seções" class="sections">
           <router-link v-for="section in sections" :key="section.root" :to="section.to" class="sec"
@@ -25,10 +26,14 @@
 </template>
 
 <script>
-/** A moldura: cabeçalho com as seções da médica e o menu de quem está logado; o paciente só tem a marca e o menu. */
+/**
+ * A moldura: a marca (com a especialidade e o nome da médica), as seções da médica e o menu de quem está logado.
+ * O paciente só tem a marca, com a linha da médica dele, e o menu.
+ */
 import { mapStores } from 'pinia';
 
 import UserMenu from '@/components/UserMenu.vue';
+import { brandLine } from '@/format';
 import { homeRoute, useSessionStore } from '@/stores/session';
 
 const SECTIONS = [
@@ -47,6 +52,9 @@ export default {
     },
     home() {
       return homeRoute(this.sessionStore.me);
+    },
+    line() {
+      return brandLine(this.sessionStore.me);
     }
   },
   methods: {
@@ -66,7 +74,11 @@ export default {
   gap: $space-3 $space-5; padding: 10px $space-5;
   background: $neutral-white; border-bottom: 1px solid $neutral-300;
 }
-.brand { color: $neutral-900; }
+.brand { display: flex; flex-direction: column; min-width: 0; color: $neutral-900; line-height: 1.25; }
+.line {
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  color: $neutral-700; font-size: $font-size-label;
+}
 .brand:hover { color: $neutral-900; }
 .sections { display: flex; gap: $space-1; }
 .sec { padding: 6px $space-3; border-radius: $radius-md; color: $neutral-800; font-weight: $font-weight-semibold; }

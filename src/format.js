@@ -99,8 +99,15 @@ export const passwordProblem = (password, confirmation) => {
 /** O corpo do PUT /users/me: o nome e o e-mail aparados; a senha nova vazia é nenhuma (o login não muda). */
 export const profilePayload = (form) => ({
   name: form.name.trim(), email: form.email.trim(), currentPassword: form.currentPassword,
-  newPassword: form.newPassword || null
+  newPassword: form.newPassword || null, specialty: form.specialty?.trim() || null
 });
+
+/** A linha debaixo da marca: "Especialidade · Nome" da médica; a do paciente é a médica dele. */
+export const brandLine = (user) => {
+  const doctor = user?.role === 'patient' ? user.doctor : user;
+  if (!doctor) return '';
+  return [doctor.specialty, doctor.name].filter(Boolean).join(' · ');
+};
 
 /** A senha nova é opcional: com as duas vazias, nada a dizer; só a repetição preenchida não bate. */
 export const newPasswordProblem = (newPassword, confirmation) => {
