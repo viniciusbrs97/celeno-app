@@ -24,6 +24,7 @@ export default {
     },
     options() {
       const ordered = byDate(this.followUps);
+      const count = this.series.length;  // 2 sem nenhuma dose: o eixo e a cor da dose saem junto
       // No celular os títulos dos eixos e os números do IMC saem (a legenda, o tooltip e a tabela dizem o mesmo):
       // com três eixos, sobrava um quarto da largura para as linhas.
       const yaxes = (narrow) => {
@@ -36,12 +37,12 @@ export default {
           axis('Peso (kg)', 1),
           axis('IMC', 1, { show: !narrow }),
           axis('Dose (mg)', 2, { opposite: true, min: 0 })
-        ];
+        ].slice(0, count);
       };
       return {
         chart: { animations: { enabled: this.animate }, zoom: { enabled: false } },
-        colors: [colors.seriesWeight, colors.seriesBmi, colors.seriesDose],
-        stroke: { curve: ['straight', 'straight', 'stepline'], width: 3 },
+        colors: [colors.seriesWeight, colors.seriesBmi, colors.seriesDose].slice(0, count),
+        stroke: { curve: ['straight', 'straight', 'stepline'].slice(0, count), width: 3 },
         markers: { size: 5 },
         legend: { position: 'top' },
         xaxis: { type: 'datetime', labels: { datetimeUTC: true, format: 'dd/MM/yy' } },

@@ -51,6 +51,7 @@
 /** O formulário do paciente, o mesmo para criar e para editar: a API recebe o corpo inteiro nos dois casos. */
 import { patients as patientsApi } from '@/api';
 import { formatDecimal, patientPayload } from '@/format';
+import { saved as notifySaved } from '@/plugins/swal';
 
 const blankForm = () => ({ name: '', email: '', heightM: '', conditions: '', medications: '', nutritionist: false });
 
@@ -88,6 +89,7 @@ export default {
         const saved = this.patient
           ? await patientsApi.update(this.patient.id, body)
           : await patientsApi.create(body);
+        notifySaved();
         this.$emit('saved', saved);
       } catch (error) {
         this.error = error.message;

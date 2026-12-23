@@ -13,11 +13,15 @@ const oneDecimal = (value) => Number(value.toFixed(1));
 export const chartSeries = (followUps) => {
   const ordered = byDate(followUps);
   const pointsOf = (valueOf) => ordered.map((followUp) => ({ x: followUp.date, y: valueOf(followUp) }));
-  return [
+  const series = [
     { name: 'Peso (kg)', data: pointsOf((followUp) => followUp.weightKg) },
-    { name: 'IMC', data: pointsOf((followUp) => followUp.bmi) },
-    { name: 'Dose (mg)', data: pointsOf((followUp) => followUp.penDoseMg) }
+    { name: 'IMC', data: pointsOf((followUp) => followUp.bmi) }
   ];
+  // Sem nenhuma caneta, a dose sairia como uma legenda e um eixo vazios.
+  if (ordered.some((followUp) => followUp.penDoseMg)) {
+    series.push({ name: 'Dose (mg)', data: pointsOf((followUp) => followUp.penDoseMg) });
+  }
+  return series;
 };
 
 /** Último menos primeiro, por data, com uma casa: { weightKg, bmi }. Com menos de dois lançamentos, null. */

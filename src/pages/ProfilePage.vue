@@ -37,7 +37,6 @@
     </div>
 
     <p v-if="error" class="err" role="alert">{{ error }}</p>
-    <p v-if="saved" class="ghost" role="status">Salvo.</p>
     <div>
       <button class="btn" type="submit" :disabled="sending">{{ sending ? 'Salvando…' : 'Salvar' }}</button>
     </div>
@@ -50,6 +49,7 @@ import { mapStores } from 'pinia';
 
 import PasswordInput from '@/components/PasswordInput.vue';
 import { newPasswordProblem, profilePayload } from '@/format';
+import { saved } from '@/plugins/swal';
 import { useSessionStore } from '@/stores/session';
 
 const NO_PASSWORDS = { currentPassword: '', newPassword: '', confirmation: '' };
@@ -58,20 +58,12 @@ export default {
   components: { PasswordInput },
   data() {
     const { name, email } = useSessionStore().me;
-    return { form: { name, email, ...NO_PASSWORDS }, error: '', saved: false, sending: false };
+    return { form: { name, email, ...NO_PASSWORDS }, error: '', sending: false };
   },
   computed: {
     ...mapStores(useSessionStore),
     isDoctor() {
       return this.sessionStore.me.role === 'doctor';
-    }
-  },
-  watch: {
-    form: {
-      deep: true,
-      handler() {
-        this.saved = false;
-      }
     }
   },
   methods: {
@@ -83,8 +75,7 @@ export default {
         await this.sessionStore.updateProfile(profilePayload(this.form));
         const { name, email } = this.sessionStore.me;
         this.form = { name, email, ...NO_PASSWORDS };
-        await this.$nextTick();  // o watch de form roda antes: o aviso vem depois dele
-        this.saved = true;
+        saved();
       } catch (error) {
         this.error = error.message;
       } finally {

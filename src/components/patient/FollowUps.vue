@@ -40,7 +40,7 @@
 
     <p v-if="!followUps.length" class="ghost">Nenhum lançamento ainda.</p>
     <div v-else class="scroll">
-      <table class="table">
+      <table class="table cards">
         <thead>
           <tr>
             <th scope="col">Data</th>
@@ -52,10 +52,10 @@
         </thead>
         <tbody>
           <tr v-for="followUp in newestFirst" :key="followUp.id">
-            <td>{{ formatDate(followUp.date) }}</td>
-            <td class="num">{{ formatDecimal(followUp.weightKg, 1) }}</td>
-            <td class="num">{{ formatDecimal(followUp.bmi, 1) }}</td>
-            <td>{{ penLabel(followUp) }}</td>
+            <td data-label="Data">{{ formatDate(followUp.date) }}</td>
+            <td class="num" data-label="Peso (kg)">{{ formatDecimal(followUp.weightKg, 1) }}</td>
+            <td class="num" data-label="IMC">{{ formatDecimal(followUp.bmi, 1) }}</td>
+            <td data-label="Caneta">{{ penLabel(followUp) }}</td>
             <td v-if="isDoctor">
               <div class="row-actions">
                 <button class="btn btn-s btn-ghost" type="button" @click="startEdit(followUp)">Editar</button>
@@ -74,7 +74,7 @@
 import { followUps as followUpsApi, patients as patientsApi } from '@/api';
 import { byDate, defaultPen, penOf } from '@/evolution';
 import { KEPT, followUpPayload, formatDate, formatDecimal, formatDoses, today } from '@/format';
-import { fire } from '@/plugins/swal';
+import { fire, saved } from '@/plugins/swal';
 
 export default {
   props: {
@@ -133,6 +133,7 @@ export default {
         if (this.editing) await followUpsApi.update(this.editing.id, body);
         else await patientsApi.addFollowUp(this.patient.id, body);
         this.form = null;
+        saved();
         this.$emit('changed');
       } catch (error) {
         this.error = error.message;
@@ -165,12 +166,4 @@ export default {
 .actions, .row-actions { display: flex; gap: $space-2; }
 .row-actions { justify-content: flex-end; }
 .scroll { overflow-x: auto; margin-top: $space-3; }
-.table { width: 100%; border-collapse: collapse; }
-.table th { @include font-overline; color: $neutral-700; text-align: left; padding: $space-2 $space-3; }
-.table td { padding: $space-2 $space-3; border-top: 1px solid $neutral-300; vertical-align: middle; }
-.table .num { text-align: right; font-variant-numeric: tabular-nums; }
-@include below('mobile') {
-  .table th, .table td { padding-left: $space-1; padding-right: $space-1; }
-}
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>

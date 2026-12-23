@@ -7,7 +7,7 @@
   <PageState v-if="state" :kind="state.kind" :message="state.message" :detail="state.detail" />
   <section v-else class="blk" aria-label="Acessos">
     <div class="scroll">
-      <table class="table">
+      <table class="table cards">
         <thead>
           <tr>
             <th scope="col">Data e hora</th>
@@ -18,8 +18,8 @@
         <tbody>
           <tr v-for="access in accesses" :key="access.id">
             <td class="when">{{ formatDateTime(access.at) }}</td>
-            <td>{{ access.userName }}</td>
-            <td>{{ accessLabel(access) }}</td>
+            <td class="who">{{ access.userName }}</td>
+            <td class="what">{{ accessLabel(access) }}</td>
           </tr>
         </tbody>
       </table>
@@ -66,8 +66,12 @@ export default {
 @use "@/assets/scss/variables" as *;
 
 .scroll { overflow-x: auto; }
-.table { width: 100%; border-collapse: collapse; }
-.table th { @include font-overline; color: $neutral-700; text-align: left; padding: $space-2 $space-3; }
-.table td { padding: $space-2 $space-3; border-top: 1px solid $neutral-300; }
 .when { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@include below('mobile') {
+  .table.cards tr { display: grid; grid-template-columns: 1fr auto; column-gap: $space-3; }
+  .table.cards td { display: block; padding: 0; text-align: left; }
+  .who { grid-area: 1 / 1; font-weight: $font-weight-semibold; }
+  .when { grid-area: 1 / 2; color: $neutral-700; }
+  .what { grid-column: 1 / -1; }
+}
 </style>

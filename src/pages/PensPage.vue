@@ -44,7 +44,7 @@
 import { pens as pensApi } from '@/api';
 import PageState from '@/components/PageState.vue';
 import { formatDecimal, formatDoses, penPayload } from '@/format';
-import { fire } from '@/plugins/swal';
+import { fire, saved } from '@/plugins/swal';
 
 const blankForm = () => ({ brand: '', doses: '' });
 
@@ -97,6 +97,7 @@ export default {
         if (this.editing) await pensApi.update(this.editing.id, body);
         else await pensApi.create(body);
         this.reset();
+        saved();
         await this.load();
       } catch (error) {
         this.error = error.message;

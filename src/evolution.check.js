@@ -16,6 +16,9 @@ assert.deepEqual(weight.data.map((point) => point.y), [98, 94.5]);
 assert.deepEqual(bmi.data.map((point) => point.y), [36.0, 34.7]);
 assert.deepEqual(dose.data.map((point) => point.y), [null, 0.5]);
 
+// Sem nenhuma dose, a série da dose sai: nem eixo nem legenda vazios no gráfico.
+assert.deepEqual(chartSeries([october]).map((series) => series.name), ['Peso (kg)', 'IMC']);
+
 // Com menos de dois lançamentos não há redução: a tela mostra o travessão.
 assert.equal(reduction([]), null);
 assert.equal(reduction([november]), null);

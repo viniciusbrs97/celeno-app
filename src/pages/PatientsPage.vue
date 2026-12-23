@@ -1,8 +1,8 @@
 <template>
   <div class="head head-row">
     <div>
-      <div class="hint">Pacientes</div>
-      <h1 class="h">{{ shown.length }} de {{ patients.length }}</h1>
+      <h1 class="h">Pacientes</h1>
+      <p class="ghost count" aria-live="polite">{{ filter ? `${shown.length} de ${patients.length}` : '' }}</p>
     </div>
     <router-link class="btn" :to="{ name: 'patient-new' }">+ Novo paciente</router-link>
   </div>
@@ -71,4 +71,5 @@ export default {
 
 .search { max-width: 360px; margin-bottom: $space-4; }
 .rows.blk { padding: 0; overflow: hidden; }
+.count { margin: 0; }
 </style>
