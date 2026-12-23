@@ -5,6 +5,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 
 import LoginPage from './pages/LoginPage.vue';
+import PatientPage from './pages/PatientPage.vue';
 import PatientsPage from './pages/PatientsPage.vue';
 import { homeRoute, useSessionStore } from './stores/session';
 
@@ -15,6 +16,18 @@ const routes = [
   {
     path: '/pacientes', name: 'patients', component: PatientsPage,
     meta: { title: 'Pacientes', doctor: true }
+  },
+  {
+    path: '/pacientes/novo', name: 'patient-new', component: PatientPage,
+    meta: { title: 'Novo paciente', mode: 'create', doctor: true }
+  },
+  {
+    path: '/pacientes/:patientId(\\d+)', name: 'patient-detail', component: PatientPage,
+    meta: { title: 'Paciente', mode: 'read' }
+  },
+  {
+    path: '/pacientes/:patientId(\\d+)/editar', name: 'patient-edit', component: PatientPage,
+    meta: { title: 'Editar paciente', mode: 'edit', doctor: true }
   },
   { path: '/:pathMatch(.*)*', redirect: { name: 'home' } }
 ];

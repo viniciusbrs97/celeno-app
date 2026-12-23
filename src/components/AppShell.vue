@@ -20,7 +20,8 @@
       </header>
 
       <main class="body">
-        <router-view />
+        <!-- A chave remonta a página a cada rota: do formulário para a leitura, a mesma página busca de novo. -->
+        <router-view :key="$route.fullPath" />
       </main>
     </div>
   </v-app>

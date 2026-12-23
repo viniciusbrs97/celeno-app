@@ -4,6 +4,7 @@
       <div class="hint">Pacientes</div>
       <h1 class="h">{{ shown.length }} de {{ patients.length }}</h1>
     </div>
+    <router-link class="btn" :to="{ name: 'patient-new' }">+ Novo paciente</router-link>
   </div>
 
   <div class="field search">
@@ -41,7 +42,9 @@ export default {
     state() {
       if (this.loading) return { kind: 'loading', message: 'Buscando os pacientes…', detail: '' };
       if (this.loadError) return { kind: 'error', message: 'Os pacientes não carregaram.', detail: this.loadError };
-      if (!this.patients.length) return { kind: 'empty', message: 'Nenhum paciente cadastrado ainda.', detail: '' };
+      if (!this.patients.length) {
+        return { kind: 'empty', message: 'Nenhum paciente cadastrado ainda.', detail: 'Comece pelo "+ Novo paciente".' };
+      }
       if (!this.shown.length) return { kind: 'empty', message: 'Nenhum paciente bate com o filtro.', detail: '' };
       return null;
     }

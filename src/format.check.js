@@ -1,7 +1,7 @@
 // node src/format.check.js — sai em silêncio se tudo bate.
 import assert from 'node:assert/strict';
 
-import { matchesFilter } from './format.js';
+import { formatDate, formatDecimal, matchesFilter, parseDecimal, patientPayload } from './format.js';
 
 // O filtro das listas: pelo nome, sem diferença de maiúscula nem acento.
 const patient = { name: 'Maria Souza' };
@@ -11,3 +11,33 @@ assert.ok(matchesFilter(patient, 'mária'));
 assert.ok(matchesFilter(patient, ' SOUZA '));
 assert.ok(!matchesFilter(patient, 'ana'));
 assert.ok(!matchesFilter({ name: 'Ana', email: 'maria@example.com' }, 'maria'));
+
+// Número digitado com vírgula ou ponto; vazio ou inválido é null.
+assert.equal(parseDecimal('94,5'), 94.5);
+assert.equal(parseDecimal('1.65'), 1.65);
+assert.equal(parseDecimal(' 1,65 '), 1.65);
+assert.equal(parseDecimal(98), 98);
+assert.equal(parseDecimal(''), null);
+assert.equal(parseDecimal(null), null);
+assert.equal(parseDecimal('abc'), null);
+
+// Número na tela: vírgula e casas fixas; sem valor, o travessão.
+assert.equal(formatDecimal(1.65, 2), '1,65');
+assert.equal(formatDecimal(36, 1), '36,0');
+assert.equal(formatDecimal(-3.5, 1), '-3,5');
+assert.equal(formatDecimal(null, 1), '—');
+
+assert.equal(formatDate('2026-12-23'), '23/12/2026');
+assert.equal(formatDate(null), '—');
+
+// O corpo do POST e do PUT do paciente.
+assert.deepEqual(
+  patientPayload({ name: ' Maria ', email: '', heightM: '1,65', conditions: '', medications: '', nutritionist: false }),
+  { name: 'Maria', email: null, heightM: 1.65, conditions: '', medications: '', nutritionist: false }
+);
+assert.deepEqual(
+  patientPayload({ name: 'Maria', email: ' Maria@Example.com ', heightM: '1.7', conditions: 'Hipertensão\n',
+                   medications: 'Losartana', nutritionist: true }),
+  { name: 'Maria', email: 'Maria@Example.com', heightM: 1.7, conditions: 'Hipertensão', medications: 'Losartana',
+    nutritionist: true }
+);

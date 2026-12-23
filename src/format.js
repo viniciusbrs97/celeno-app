@@ -11,3 +11,36 @@ export const matchesFilter = (item, typed) => {
   if (!wanted) return true;
   return plain(item.name).includes(wanted);
 };
+
+/** '94,5' ou '94.5' → 94.5; vazio ou o que não é número → null. Aceita número também (o form já preenchido). */
+export const parseDecimal = (text) => {
+  const typed = String(text ?? '').trim().replace(',', '.');
+  if (!typed) return null;
+  const number = Number(typed);
+  if (!Number.isFinite(number)) return null;
+  return number;
+};
+
+/** 1.65, 2 → '1,65'; sem valor → '—'. */
+export const formatDecimal = (value, digits) => {
+  if (value === null || value === undefined) return '—';
+  return new Intl.NumberFormat('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits })
+    .format(value);
+};
+
+/** '2026-12-23' → '23/12/2026'. A data vem sem hora: nada de fuso no meio. */
+export const formatDate = (iso) => {
+  if (!iso) return '—';
+  const [year, month, day] = iso.split('-');
+  return `${day}/${month}/${year}`;
+};
+
+/** O corpo do POST e do PUT do paciente: e-mail vazio vai null, a altura com vírgula vira número. */
+export const patientPayload = (form) => ({
+  name: form.name.trim(),
+  email: form.email.trim() || null,
+  heightM: parseDecimal(form.heightM),
+  conditions: form.conditions.trim(),
+  medications: form.medications.trim(),
+  nutritionist: Boolean(form.nutritionist)
+});
