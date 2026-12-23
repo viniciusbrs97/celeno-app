@@ -24,9 +24,20 @@ export default {
     },
     options() {
       const ordered = byDate(this.followUps);
-      const axis = (title, digits, extra = {}) => ({
-        title: { text: title }, labels: { formatter: (value) => formatDecimal(value, digits) }, ...extra
-      });
+      // No celular os títulos dos eixos e os números do IMC saem (a legenda, o tooltip e a tabela dizem o mesmo):
+      // com três eixos, sobrava um quarto da largura para as linhas.
+      const yaxes = (narrow) => {
+        const axis = (title, digits, extra = {}) => ({
+          title: { text: narrow ? '' : title },
+          labels: { formatter: (value) => formatDecimal(value, digits) },
+          seriesName: title, ...extra
+        });
+        return [
+          axis('Peso (kg)', 1),
+          axis('IMC', 1, { show: !narrow }),
+          axis('Dose (mg)', 2, { opposite: true, min: 0 })
+        ];
+      };
       return {
         chart: { animations: { enabled: this.animate }, zoom: { enabled: false } },
         colors: [colors.seriesWeight, colors.seriesBmi, colors.seriesDose],
@@ -34,11 +45,8 @@ export default {
         markers: { size: 5 },
         legend: { position: 'top' },
         xaxis: { type: 'datetime', labels: { datetimeUTC: true, format: 'dd/MM/yy' } },
-        yaxis: [
-          axis('Peso (kg)', 1, { seriesName: 'Peso (kg)' }),
-          axis('IMC', 1, { seriesName: 'IMC' }),
-          axis('Dose (mg)', 2, { seriesName: 'Dose (mg)', opposite: true, min: 0 })
-        ],
+        yaxis: yaxes(false),
+        responsive: [{ breakpoint: 600, options: { yaxis: yaxes(true) } }],
         tooltip: {
           shared: true,
           x: { format: 'dd/MM/yyyy' },

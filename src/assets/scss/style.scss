@@ -34,7 +34,7 @@ a:hover { color: $primary-800; }
 }
 .btn:hover { background: $primary-700; color: $neutral-white; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.btn-s { padding: 6px $space-3; font-size: $font-size-label; }
+.btn-s { padding: 6px $space-3; font-size: $font-size-label; white-space: nowrap; }
 .btn-ghost { background: transparent; border-color: $neutral-400; color: $neutral-900; }
 .btn-ghost:hover { background: $neutral-100; color: $neutral-900; }
 
@@ -59,7 +59,7 @@ a:hover { color: $primary-800; }
   box-shadow: $shadow-card;
 }
 .head { margin-bottom: $space-5; }
-.head-row { display: flex; align-items: center; justify-content: space-between; gap: $space-4; }
+.head-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: $space-4; }
 
 .data { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: $space-4; margin: $space-3 0 0; }
 .data dt { @include font-overline; color: $neutral-700; }

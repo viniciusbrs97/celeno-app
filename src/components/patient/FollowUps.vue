@@ -172,5 +172,8 @@ export default {
 .table th { @include font-overline; color: $neutral-700; text-align: left; padding: $space-2 $space-3; }
 .table td { padding: $space-2 $space-3; border-top: 1px solid $neutral-300; vertical-align: middle; }
 .table .num { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) {
+  .table th, .table td { padding-left: $space-1; padding-right: $space-1; }
+}
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
