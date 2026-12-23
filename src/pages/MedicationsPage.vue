@@ -111,7 +111,9 @@
  * lançamento) e as gerais (o nome comercial, a via e as concentrações). A ficha do paciente escolhe das duas. */
 import { medications as medicationsApi } from '@/api';
 import PageState from '@/components/PageState.vue';
-import { ROUTES, UNITS, concentrationsText, formatConcentrations, medicationPayload } from '@/format';
+import {
+  ROUTES, UNITS, concentrationsProblem, concentrationsText, formatConcentrations, medicationPayload
+} from '@/format';
 import { fire, saved } from '@/plugins/swal';
 
 const blankForm = () => ({ category: 'pen', name: '', route: '', unit: 'mg', concentrations: '' });
@@ -174,7 +176,8 @@ export default {
       this.form = blankForm();
     },
     async submit() {
-      this.error = '';
+      this.error = concentrationsProblem(this.form.concentrations);
+      if (this.error) return;
       const body = medicationPayload(this.form);
       if (this.isPen && !body.concentrations.length) {
         this.error = 'Escreva ao menos uma dose, em mg.';

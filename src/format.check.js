@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {
   KEPT, ROUTES, accessLabel, brandLine, followUpPayload, formatConcentrations, formatDate, formatDateTime, formatDecimal,
   formatDoses,
-  concentrationsText, diseaseLabel, diseaseMatches, diseasePayload, inUseSentence, matchesFilter, medicationLabel, medicationPayload, newPasswordProblem, parseDecimal, passwordProblem,
+  concentrationsProblem, concentrationsText, diseaseLabel, diseaseMatches, diseasePayload, inUseSentence, matchesFilter, medicationLabel, medicationPayload, newPasswordProblem, parseDecimal, passwordProblem,
   profilePayload, patientPayload, whatsappLink
 } from './format.js';
 
@@ -58,13 +58,13 @@ assert.deepEqual(
   { category: 'general', name: 'Hipoglós', route: 'topical', unit: null, concentrations: [] }
 );
 assert.deepEqual(
-  medicationPayload({ category: 'pen', name: 'Ozempic', route: 'topical', unit: '%', concentrations: '0,25; 0,5;1;abc' }),
+  medicationPayload({ category: 'pen', name: 'Ozempic', route: 'topical', unit: '%', concentrations: '0,25; 0,5;1;' }),
   { category: 'pen', name: 'Ozempic', route: null, unit: null, concentrations: [0.25, 0.5, 1] }
 );
 assert.equal(formatConcentrations({ unit: 'mg', concentrations: [0.25, 0.5, 1] }), '0,25 · 0,5 · 1 mg');
 assert.equal(formatConcentrations({ unit: null, concentrations: [] }), '—');
 assert.equal(formatDoses([0.5]), '0,5 mg');
-// No formulário de edição, as concentrações voltam ao texto sem separador de milhar: '1.000' seria lido como 1.
+// No formulário de edição, as concentrações voltam ao texto como números simples, que o medicationPayload lê de volta.
 assert.equal(concentrationsText([0.25, 3, 1000]), '0,25; 3; 1000');
 assert.deepEqual(
   medicationPayload({ category: 'general', name: 'Metformina', route: 'oral_tablets', unit: 'mg',
@@ -72,6 +72,19 @@ assert.deepEqual(
   [500, 850, 1000]
 );
 assert.equal(formatConcentrations({ unit: 'mg', concentrations: [1000] }), '1.000 mg');
+// O que a médica digita é lido como ela escreve: o ponto com três dígitos separa milhar ('1.000', como a lista
+// mostra); o que não é número não some calado, recusa o formulário.
+const general = (concentrations) => medicationPayload({ category: 'general', name: 'Metformina', route: 'oral_tablets',
+  unit: 'mg', concentrations }).concentrations;
+assert.deepEqual(general('500; 850; 1.000'), [500, 850, 1000]);
+assert.deepEqual(general('12.500,5'), [12500.5]);
+assert.deepEqual(general('0.25; 1.5; 2,5'), [0.25, 1.5, 2.5]);
+assert.equal(concentrationsProblem('0,25; 0,5mg; 1'),
+  'Não entendi “0,5mg”: escreva só os números, separados por ponto e vírgula.');
+assert.equal(concentrationsProblem('500 mg; 850 mg'),
+  'Não entendi “500 mg”: escreva só os números, separados por ponto e vírgula.');
+assert.equal(concentrationsProblem('0,25; 0,5; 1;'), '');
+assert.equal(concentrationsProblem(''), '');
 assert.equal(medicationLabel({ name: 'Rybelsus', category: 'general', route: 'oral_tablets' }), 'Rybelsus (oral, comprimidos)');
 assert.equal(medicationLabel({ name: 'Ozempic', category: 'pen', route: 'subcutaneous' }), 'Ozempic (caneta)');
 assert.deepEqual(ROUTES.map((route) => route.value), [

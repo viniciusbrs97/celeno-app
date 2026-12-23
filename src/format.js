@@ -62,9 +62,21 @@ export const UNITS = ['mg', 'mcg', 'mg/mL', 'UI', 'mcg/h', '%'];
 /** O corpo do POST e do PUT da medicação: as concentrações vêm num texto, separadas por ponto e vírgula
  * ('0,25; 0,5; 1'). A caneta não manda via nem unidade (a API grava subcutânea, em mg); a geral sem concentração não
  * manda unidade. */
+// '1.000' ou '12.500,5': como no pt-BR (e na lista), o ponto com três dígitos separa milhar.
+const THOUSANDS = /^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/;
+const concentrationParts = (text) => text.split(';').map((part) => part.trim()).filter(Boolean);
+const parseConcentration = (part) => parseDecimal(THOUSANDS.test(part) ? part.replaceAll('.', '') : part);
+
+/** A frase da primeira concentração que não é número ('0,5mg', '500 mg'); '' quando todas são. */
+export const concentrationsProblem = (text) => {
+  const unread = concentrationParts(text).find((part) => parseConcentration(part) === null);
+  return unread ? `Não entendi “${unread}”: escreva só os números, separados por ponto e vírgula.` : '';
+};
+
 export const medicationPayload = (form) => {
   const pen = form.category === 'pen';
-  const concentrations = form.concentrations.split(';').map(parseDecimal).filter((value) => value !== null);
+  const concentrations = concentrationParts(form.concentrations).map(parseConcentration)
+    .filter((value) => value !== null);
   return {
     category: form.category,
     name: form.name.trim(),
