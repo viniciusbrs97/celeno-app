@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 
 import {
-  followUpPayload, formatDate, formatDateTime, formatDecimal, formatDoses, matchesFilter, parseDecimal, passwordProblem,
+  accessLabel, followUpPayload, formatDate, formatDateTime, formatDecimal, formatDoses, matchesFilter, parseDecimal, passwordProblem,
   patientPayload, penPayload, whatsappLink
 } from './format.js';
 
@@ -68,3 +68,7 @@ assert.equal(formatDateTime(null), '—');
 assert.equal(passwordProblem('1234567', '1234567'), 'A senha precisa de 8 caracteres ou mais.');
 assert.equal(passwordProblem('segredo123', 'segredo124'), 'As senhas não batem.');
 assert.equal(passwordProblem('segredo123', 'segredo123'), '');
+
+// O registro de acessos, numa frase.
+assert.equal(accessLabel({ action: 'login' }), 'Entrou no sistema');
+assert.equal(accessLabel({ action: 'patient-read', patientName: 'Maria Souza' }), 'Abriu os dados de Maria Souza');

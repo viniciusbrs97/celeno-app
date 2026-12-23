@@ -4,6 +4,7 @@
  */
 import { createRouter, createWebHistory } from 'vue-router';
 
+import AccessesPage from './pages/AccessesPage.vue';
 import InvitePage from './pages/InvitePage.vue';
 import LoginPage from './pages/LoginPage.vue';
 import PatientPage from './pages/PatientPage.vue';
@@ -38,6 +39,7 @@ const routes = [
     meta: { title: 'Relatório' }
   },
   { path: '/canetas', name: 'pens', component: PensPage, meta: { title: 'Canetas', doctor: true } },
+  { path: '/acessos', name: 'accesses', component: AccessesPage, meta: { title: 'Acessos', doctor: true } },
   { path: '/:pathMatch(.*)*', redirect: { name: 'home' } }
 ];
 

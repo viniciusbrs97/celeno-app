@@ -92,3 +92,9 @@ export const passwordProblem = (password, confirmation) => {
   if (password !== confirmation) return 'As senhas não batem.';
   return '';
 };
+
+/** Um acesso, numa frase: o login ou a leitura da ficha de um paciente. */
+export const accessLabel = (access) => {
+  if (access.action === 'login') return 'Entrou no sistema';
+  return `Abriu os dados de ${access.patientName}`;
+};

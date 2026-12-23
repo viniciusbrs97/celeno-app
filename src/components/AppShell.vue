@@ -36,7 +36,8 @@ import { homeRoute, initials, useSessionStore } from '@/stores/session';
 
 const SECTIONS = [
   { label: 'Pacientes', to: { name: 'patients' }, root: '/pacientes' },
-  { label: 'Canetas', to: { name: 'pens' }, root: '/canetas' }
+  { label: 'Canetas', to: { name: 'pens' }, root: '/canetas' },
+  { label: 'Acessos', to: { name: 'accesses' }, root: '/acessos' }
 ];
 
 export default {
