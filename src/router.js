@@ -5,6 +5,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 
 import AccessesPage from './pages/AccessesPage.vue';
+import DiseasesPage from './pages/DiseasesPage.vue';
 import InvitePage from './pages/InvitePage.vue';
 import LoginPage from './pages/LoginPage.vue';
 import MedicationsPage from './pages/MedicationsPage.vue';
@@ -42,6 +43,7 @@ const routes = [
   {
     path: '/medicacoes', name: 'medications', component: MedicationsPage, meta: { title: 'Medicações', doctor: true }
   },
+  { path: '/doencas', name: 'diseases', component: DiseasesPage, meta: { title: 'Doenças', doctor: true } },
   { path: '/acessos', name: 'accesses', component: AccessesPage, meta: { title: 'Acessos', doctor: true } },
   { path: '/perfil', name: 'profile', component: ProfilePage, meta: { title: 'Meu perfil' } },
   { path: '/:pathMatch(.*)*', redirect: { name: 'home' } }

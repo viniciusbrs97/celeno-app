@@ -57,6 +57,16 @@ export const medications = {
   remove: (medicationId) => http.delete(`/medications/${medicationId}`)
 };
 
+export const diseases = {
+  /** { id, cid, name }, em ordem de CID. */
+  list: () => http.get('/diseases').then(data),
+  /** O corpo é o diseasePayload (format.js). 422 invalid-cid; 409 cid-taken, 409 disease-name-taken. */
+  create: (body) => http.post('/diseases', body).then(data),
+  update: (diseaseId, body) => http.put(`/diseases/${diseaseId}`, body).then(data),
+  /** 409 in-use, com `patients`, enquanto alguma ficha tem a doença. */
+  remove: (diseaseId) => http.delete(`/diseases/${diseaseId}`)
+};
+
 export const invites = {
   /** { firstName }. 404 invite-not-found: desconhecido, usado ou vencido. */
   get: (token) => http.get(`/invites/${token}`).then(data),

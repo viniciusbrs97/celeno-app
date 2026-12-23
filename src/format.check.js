@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {
   KEPT, ROUTES, accessLabel, brandLine, followUpPayload, formatConcentrations, formatDate, formatDateTime, formatDecimal,
   formatDoses,
-  concentrationsText, inUseSentence, matchesFilter, medicationLabel, medicationPayload, newPasswordProblem, parseDecimal, passwordProblem,
+  concentrationsText, diseaseLabel, diseaseMatches, diseasePayload, inUseSentence, matchesFilter, medicationLabel, medicationPayload, newPasswordProblem, parseDecimal, passwordProblem,
   profilePayload, patientPayload, whatsappLink
 } from './format.js';
 
@@ -79,6 +79,17 @@ assert.deepEqual(ROUTES.map((route) => route.value), [
 ]);
 assert.equal(ROUTES[1].label, 'Oral (gotas)');
 assert.equal(inUseSentence(1), 'Está na ficha de 1 paciente.');
+
+// A doença: o CID aparado e em maiúsculas; na tela, 'E66 · Obesidade'; o filtro olha o CID e o nome, sem acento.
+assert.deepEqual(diseasePayload({ cid: ' e66.0 ', name: ' Obesidade ' }), { cid: 'E66.0', name: 'Obesidade' });
+const obesity = { cid: 'E66', name: 'Obesidade' };
+const hepatic = { cid: 'K76.0', name: 'Esteatose hepática' };
+assert.equal(diseaseLabel(obesity), 'E66 · Obesidade');
+assert.ok(diseaseMatches(obesity, 'e66'));
+assert.ok(diseaseMatches(obesity, 'OBES'));
+assert.ok(diseaseMatches(hepatic, 'hepatica'));
+assert.ok(diseaseMatches(hepatic, ''));
+assert.ok(!diseaseMatches(obesity, 'i10'));
 assert.equal(inUseSentence(3), 'Está na ficha de 3 pacientes.');
 
 // O corpo do lançamento: peso com vírgula vira número; sem caneta, sem dose.

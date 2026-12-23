@@ -94,6 +94,18 @@ export const medicationLabel = (medication) => {
   return `${medication.name} (${found?.short ?? medication.route})`;
 };
 
+/** O corpo do POST e do PUT da doença: o CID aparado e em maiúsculas, como a API grava. */
+export const diseasePayload = (form) => ({ cid: form.cid.trim().toUpperCase(), name: form.name.trim() });
+
+/** 'E66 · Obesidade': como a doença aparece na ficha. */
+export const diseaseLabel = (disease) => `${disease.cid} · ${disease.name}`;
+
+/** A doença bate com o filtro digitado, no CID ou no nome, sem diferença de maiúscula nem acento. */
+export const diseaseMatches = (disease, typed) => {
+  const wanted = plain(typed).trim();
+  return !wanted || plain(disease.cid).includes(wanted) || plain(disease.name).includes(wanted);
+};
+
 /** A recusa de apagar da lista o que está em alguma ficha. */
 export const inUseSentence = (patients) => `Está na ficha de ${patients} ${patients === 1 ? 'paciente' : 'pacientes'}.`;
 

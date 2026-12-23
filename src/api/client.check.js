@@ -18,6 +18,9 @@ assert.equal(sentenceFor(409, 'in-use', { patients: 1 }), 'Está na ficha de 1 p
 assert.equal(sentenceFor(409, 'in-use', { patients: 2 }), 'Está na ficha de 2 pacientes.');
 assert.equal(sentenceFor(409, 'medication-taken'), 'Esse nome já está na lista.');
 assert.equal(sentenceFor(422, 'not-a-pen'), 'No lançamento, escolha uma caneta.');
+assert.equal(sentenceFor(409, 'cid-taken'), 'Esse CID já está na lista.');
+assert.equal(sentenceFor(409, 'disease-name-taken'), 'Esse nome já está na lista.');
+assert.equal(sentenceFor(422, 'invalid-cid'), 'O CID vai como no CID-10: uma letra e dois números, como E66 ou K76.0.');
 
 // Nenhuma frase fica vazia nem termina sem ponto: ela é lida na tela.
 Object.entries(SENTENCES).forEach(([code, entry]) => {

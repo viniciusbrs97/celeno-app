@@ -39,6 +39,7 @@ import { homeRoute, useSessionStore } from '@/stores/session';
 const SECTIONS = [
   { label: 'Pacientes', to: { name: 'patients' }, root: '/pacientes' },
   { label: 'Medicações', to: { name: 'medications' }, root: '/medicacoes' },
+  { label: 'Doenças', to: { name: 'diseases' }, root: '/doencas' },
   { label: 'Acessos', to: { name: 'accesses' }, root: '/acessos' }
 ];
 
