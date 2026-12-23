@@ -63,13 +63,13 @@ const NO_PASSWORDS = { currentPassword: '', newPassword: '', confirmation: '' };
 export default {
   components: { PasswordInput },
   data() {
-    const { name, email, specialty } = useSessionStore().me;
+    const { name = '', email = '', specialty } = useSessionStore().me ?? {};  // sem `me`: a API não respondeu
     return { form: { name, email, specialty: specialty || '', ...NO_PASSWORDS }, error: '', sending: false };
   },
   computed: {
     ...mapStores(useSessionStore),
     isDoctor() {
-      return this.sessionStore.me.role === 'doctor';
+      return this.sessionStore.me?.role === 'doctor';  // ao sair, `me` some antes de a página sair
     }
   },
   methods: {
