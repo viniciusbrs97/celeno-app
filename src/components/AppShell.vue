@@ -27,7 +27,7 @@
 
 <script>
 /**
- * A moldura: a marca (com a especialidade e o nome da médica), as seções da médica e o menu de quem está logado.
+ * A moldura: a marca (com o slogan e a médica), as seções da médica e o menu de quem está logado.
  * O paciente só tem a marca, com a linha da médica dele, e o menu.
  */
 import { mapStores } from 'pinia';

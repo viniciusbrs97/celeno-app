@@ -9,13 +9,10 @@
       <label for="name">Nome <span v-if="isDoctor" class="req">*</span></label>
       <input id="name" v-model="form.name" class="in" maxlength="255" autocomplete="name" :readonly="!isDoctor"
              :required="isDoctor" :aria-describedby="isDoctor ? undefined : 'name-hint'">
-      <span v-if="!isDoctor" id="name-hint" class="ghost">Para corrigir o nome, fale com a sua médica.</span>
-    </div>
-    <div v-if="isDoctor" class="field">
-      <label for="specialty">Especialidade</label>
-      <input id="specialty" v-model="form.specialty" class="in" maxlength="120" placeholder="Medicina de Família"
-             autocomplete="off">
-      <span class="ghost">Aparece com o seu nome no alto das páginas, também para os seus pacientes.</span>
+      <span v-if="isDoctor" class="ghost">
+        Com "Dra." ou "Dr." na frente: o alto das páginas mostra o tratamento e o primeiro nome, como "Dra. Fabíola".
+      </span>
+      <span v-else id="name-hint" class="ghost">Para corrigir o nome, fale com a sua médica.</span>
     </div>
     <div class="field">
       <label for="email">E-mail de acesso <span class="req">*</span></label>
@@ -63,8 +60,8 @@ const NO_PASSWORDS = { currentPassword: '', newPassword: '', confirmation: '' };
 export default {
   components: { PasswordInput },
   data() {
-    const { name = '', email = '', specialty } = useSessionStore().me ?? {};  // sem `me`: a API não respondeu
-    return { form: { name, email, specialty: specialty || '', ...NO_PASSWORDS }, error: '', sending: false };
+    const { name = '', email = '' } = useSessionStore().me ?? {};  // sem `me`: a API não respondeu
+    return { form: { name, email, ...NO_PASSWORDS }, error: '', sending: false };
   },
   computed: {
     ...mapStores(useSessionStore),
@@ -79,8 +76,8 @@ export default {
       this.sending = true;
       try {
         await this.sessionStore.updateProfile(profilePayload(this.form));
-        const { name, email, specialty } = this.sessionStore.me;
-        this.form = { name, email, specialty: specialty || '', ...NO_PASSWORDS };
+        const { name, email } = this.sessionStore.me;
+        this.form = { name, email, ...NO_PASSWORDS };
         saved();
       } catch (error) {
         this.error = error.message;

@@ -6,10 +6,10 @@ import http from './client';
 const data = (response) => response.data;
 
 export const users = {
-  /** O usuário da sessão, com o `role` ('doctor' ou 'patient') e a `specialty` (da médica); do paciente, o `patientId`
-   * e a médica dele em `doctor: { name, specialty }`. 401 sem cookie. */
+  /** O usuário da sessão, com o `role` ('doctor' ou 'patient'); do paciente, o `patientId` e o `doctorName`.
+   * 401 sem cookie. */
   me: () => http.get('/users/me').then(data),
-  /** { name, email, currentPassword, newPassword, specialty } → o mesmo corpo do me. Um e-mail ou uma senha nova trocam o login,
+  /** { name, email, currentPassword, newPassword } → o mesmo corpo do me. Um e-mail ou uma senha nova trocam o login,
    * e a API grava o cookie da sessão nova. 403 wrong-current-password; 403 not-allowed (o paciente e o nome). */
   update: (body) => http.put('/users/me', body).then(data)
 };

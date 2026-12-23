@@ -80,12 +80,8 @@ assert.deepEqual(followUpPayload({ date: '2026-12-23', weightKg: '94,5', penId: 
 // O perfil: a senha nova é opcional; vazia, não muda o login.
 assert.deepEqual(
   profilePayload({ name: ' Ana ', email: ' Ana@X.com ', currentPassword: 'segredo123', newPassword: '', confirmation: '' }),
-  { name: 'Ana', email: 'Ana@X.com', currentPassword: 'segredo123', newPassword: null, specialty: null }
+  { name: 'Ana', email: 'Ana@X.com', currentPassword: 'segredo123', newPassword: null }
 );
-assert.equal(profilePayload({ name: 'Ana', email: 'a@x.com', currentPassword: 's', newPassword: '', confirmation: '',
-                              specialty: ' Medicina de Família ' }).specialty, 'Medicina de Família');
-assert.equal(profilePayload({ name: 'Ana', email: 'a@x.com', currentPassword: 's', newPassword: '', confirmation: '',
-                              specialty: '  ' }).specialty, null);
 assert.equal(profilePayload({ name: 'Ana', email: 'a@x.com', currentPassword: 's', newPassword: 'nova-senha-1',
                               confirmation: 'nova-senha-1' }).newPassword, 'nova-senha-1');
 assert.equal(newPasswordProblem('', ''), '');
@@ -93,11 +89,13 @@ assert.equal(newPasswordProblem('', 'abc'), 'As senhas não batem.');
 assert.equal(newPasswordProblem('curta', 'curta'), 'A senha precisa de 8 caracteres ou mais.');
 assert.equal(newPasswordProblem('nova-senha-1', 'nova-senha-1'), '');
 
-// A linha debaixo da marca: a especialidade e o nome da médica (do paciente, a médica dele).
-const fabiola = { name: 'Dra. Fabíola', specialty: 'Medicina de Família' };
-assert.equal(brandLine({ role: 'doctor', ...fabiola }), 'Medicina de Família · Dra. Fabíola');
-assert.equal(brandLine({ role: 'doctor', name: 'Dra. Fabíola', specialty: null }), 'Dra. Fabíola');
-assert.equal(brandLine({ role: 'patient', name: 'Maria', specialty: null, doctor: fabiola }),
+// A linha debaixo da marca: o slogan e a médica, pelo tratamento e o primeiro nome (do paciente, a médica dele).
+const line = (name) => brandLine({ role: 'doctor', name });
+assert.equal(line('Dra. Fabíola Souza Lima'), 'Medicina de Família · Dra. Fabíola');
+assert.equal(line('Dr. João Pedro'), 'Medicina de Família · Dr. João');
+assert.equal(line('dra fabíola souza'), 'Medicina de Família · dra fabíola');
+assert.equal(line('  Fabíola   Souza '), 'Medicina de Família · Fabíola');
+assert.equal(brandLine({ role: 'patient', name: 'Maria Souza', doctorName: 'Dra. Fabíola Souza' }),
              'Medicina de Família · Dra. Fabíola');
-assert.equal(brandLine({ role: 'patient', name: 'Maria', doctor: null }), '');
-assert.equal(brandLine(null), '');
+assert.equal(brandLine({ role: 'patient', name: 'Maria Souza', doctorName: null }), 'Medicina de Família');
+assert.equal(brandLine(null), 'Medicina de Família');

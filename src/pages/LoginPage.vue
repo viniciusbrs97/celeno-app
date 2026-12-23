@@ -1,7 +1,10 @@
 <template>
   <div class="login">
     <form class="card" @submit.prevent="submit">
-      <h1 class="h">Celeno</h1>
+      <div>
+        <h1 class="h">Celeno</h1>
+        <p class="slogan">{{ SLOGAN }}</p>
+      </div>
       <p class="hint">Entre para continuar</p>
 
       <div class="field">
@@ -25,12 +28,13 @@
 import { mapStores } from 'pinia';
 
 import PasswordInput from '@/components/PasswordInput.vue';
+import { SLOGAN } from '@/format';
 import { homeRoute, useSessionStore } from '@/stores/session';
 
 export default {
   components: { PasswordInput },
   data() {
-    return { form: { email: '', password: '' }, error: '', sending: false };
+    return { SLOGAN, form: { email: '', password: '' }, error: '', sending: false };
   },
   computed: {
     ...mapStores(useSessionStore)
@@ -63,4 +67,5 @@ export default {
 }
 .card .hint { margin: -#{$space-3} 0 0; }
 .forgot { margin: 0; font-size: $font-size-label; }
+.slogan { margin: 0; color: $neutral-700; font-size: $font-size-label; }
 </style>

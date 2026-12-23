@@ -99,14 +99,22 @@ export const passwordProblem = (password, confirmation) => {
 /** O corpo do PUT /users/me: o nome e o e-mail aparados; a senha nova vazia é nenhuma (o login não muda). */
 export const profilePayload = (form) => ({
   name: form.name.trim(), email: form.email.trim(), currentPassword: form.currentPassword,
-  newPassword: form.newPassword || null, specialty: form.specialty?.trim() || null
+  newPassword: form.newPassword || null
 });
 
-/** A linha debaixo da marca: "Especialidade · Nome" da médica; a do paciente é a médica dele. */
+/** O slogan, debaixo de "Celeno". */
+export const SLOGAN = 'Medicina de Família';
+
+/** O tratamento e o primeiro nome: "Dra. Fabíola Souza" vira "Dra. Fabíola"; sem tratamento, só "Fabíola". */
+const shortName = (name) => {
+  const [first = '', second = ''] = name.trim().split(/\s+/);
+  return /^dra?\.?$/i.test(first) && second ? `${first} ${second}` : first;
+};
+
+/** A linha debaixo da marca: o slogan e a médica, como ela escreveu o nome no perfil (a do paciente é a médica dele). */
 export const brandLine = (user) => {
-  const doctor = user?.role === 'patient' ? user.doctor : user;
-  if (!doctor) return '';
-  return [doctor.specialty, doctor.name].filter(Boolean).join(' · ');
+  const doctorName = user?.role === 'patient' ? user.doctorName : user?.name;
+  return doctorName ? `${SLOGAN} · ${shortName(doctorName)}` : SLOGAN;
 };
 
 /** A senha nova é opcional: com as duas vazias, nada a dizer; só a repetição preenchida não bate. */
