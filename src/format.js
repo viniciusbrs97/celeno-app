@@ -44,3 +44,17 @@ export const patientPayload = (form) => ({
   medications: form.medications.trim(),
   nutritionist: Boolean(form.nutritionist)
 });
+
+/** O corpo do POST e do PUT da caneta: as doses vêm num texto, separadas por ponto e vírgula ('0,25; 0,5; 1'). */
+export const penPayload = (form) => ({
+  brand: form.brand.trim(),
+  dosesMg: form.doses.split(';').map(parseDecimal).filter((dose) => dose !== null)
+});
+
+const DOSE = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
+
+/** [0.25, 0.5, 1] → '0,25 · 0,5 · 1 mg'. */
+export const formatDoses = (dosesMg) => {
+  if (!dosesMg.length) return '—';
+  return `${dosesMg.map((dose) => DOSE.format(dose)).join(' · ')} mg`;
+};

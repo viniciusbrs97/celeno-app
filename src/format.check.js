@@ -1,7 +1,9 @@
 // node src/format.check.js — sai em silêncio se tudo bate.
 import assert from 'node:assert/strict';
 
-import { formatDate, formatDecimal, matchesFilter, parseDecimal, patientPayload } from './format.js';
+import {
+  formatDate, formatDecimal, formatDoses, matchesFilter, parseDecimal, patientPayload, penPayload
+} from './format.js';
 
 // O filtro das listas: pelo nome, sem diferença de maiúscula nem acento.
 const patient = { name: 'Maria Souza' };
@@ -41,3 +43,9 @@ assert.deepEqual(
   { name: 'Maria', email: 'Maria@Example.com', heightM: 1.7, conditions: 'Hipertensão', medications: 'Losartana',
     nutritionist: true }
 );
+
+// As doses da caneta: digitadas separadas por ponto e vírgula, mostradas sem zero à direita.
+assert.deepEqual(penPayload({ brand: ' Ozempic ', doses: '0,25; 0,5;1;' }), { brand: 'Ozempic', dosesMg: [0.25, 0.5, 1] });
+assert.deepEqual(penPayload({ brand: 'X', doses: 'abc; 2,5' }), { brand: 'X', dosesMg: [2.5] });
+assert.equal(formatDoses([0.25, 0.5, 1]), '0,25 · 0,5 · 1 mg');
+assert.equal(formatDoses([]), '—');

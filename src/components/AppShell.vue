@@ -35,7 +35,8 @@ import { fire } from '@/plugins/swal';
 import { homeRoute, initials, useSessionStore } from '@/stores/session';
 
 const SECTIONS = [
-  { label: 'Pacientes', to: { name: 'patients' }, root: '/pacientes' }
+  { label: 'Pacientes', to: { name: 'patients' }, root: '/pacientes' },
+  { label: 'Canetas', to: { name: 'pens' }, root: '/canetas' }
 ];
 
 export default {
