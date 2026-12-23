@@ -36,15 +36,15 @@ assert.equal(formatDate('2026-12-23'), '23/12/2026');
 assert.equal(formatDate(null), '—');
 
 // O corpo do POST e do PUT do paciente.
+// As doenças e as medicações vão pelos ids das listas.
 assert.deepEqual(
-  patientPayload({ name: ' Maria ', email: '', heightM: '1,65', conditions: '', medications: '', nutritionist: false }),
-  { name: 'Maria', email: null, heightM: 1.65, conditions: '', medications: '', nutritionist: false }
+  patientPayload({ name: ' Maria ', email: '', heightM: '1,65', diseaseIds: [], medicationIds: [], nutritionist: false }),
+  { name: 'Maria', email: null, heightM: 1.65, diseaseIds: [], medicationIds: [], nutritionist: false }
 );
 assert.deepEqual(
-  patientPayload({ name: 'Maria', email: ' Maria@Example.com ', heightM: '1.7', conditions: 'Hipertensão\n',
-                   medications: 'Losartana', nutritionist: true }),
-  { name: 'Maria', email: 'Maria@Example.com', heightM: 1.7, conditions: 'Hipertensão', medications: 'Losartana',
-    nutritionist: true }
+  patientPayload({ name: 'Maria', email: ' Maria@Example.com ', heightM: '1.7', diseaseIds: [2, 1], medicationIds: [3],
+                   nutritionist: true }),
+  { name: 'Maria', email: 'Maria@Example.com', heightM: 1.7, diseaseIds: [2, 1], medicationIds: [3], nutritionist: true }
 );
 
 // A medicação: as concentrações digitadas separadas por ponto e vírgula. A caneta não manda via nem unidade (a API

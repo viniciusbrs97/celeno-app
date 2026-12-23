@@ -23,10 +23,11 @@ export const auth = {
 export const patients = {
   /** Os pacientes da médica, por nome. */
   list: () => http.get('/patients').then(data),
-  /** { id, doctorId, doctorName, userId, name, email, heightM, conditions, medications, nutritionist,
-   * consentedAt, inviteExpiresAt }. A médica dele ou o próprio paciente. */
+  /** { id, doctorId, doctorName, userId, name, email, heightM, diseases, medications, nutritionist, consentedAt,
+   * inviteExpiresAt }; diseases: [{ id, cid, name }], pelo CID; medications: [{ id, name, category, route }], pelo
+   * nome. A médica dele ou o próprio paciente. */
   get: (patientId) => http.get(`/patients/${patientId}`).then(data),
-  /** O corpo é o patientPayload (format.js). */
+  /** O corpo é o patientPayload (format.js). 422 unknown-disease, 422 unknown-medication. */
   create: (body) => http.post('/patients', body).then(data),
   /** O mesmo corpo do create, inteiro. */
   update: (patientId, body) => http.put(`/patients/${patientId}`, body).then(data),

@@ -17,16 +17,16 @@
       <div>
         <dt>Doenças pré-existentes</dt>
         <dd>
-          <span v-if="!lines(patient.conditions).length">—</span>
-          <span v-for="condition in lines(patient.conditions)" :key="condition" class="line">{{ condition }}</span>
+          <span v-if="!patient.diseases.length">—</span>
+          <span v-for="disease in patient.diseases" :key="disease.id" class="line">{{ diseaseLabel(disease) }}</span>
         </dd>
       </div>
       <div>
         <dt>Medicações em uso</dt>
         <dd>
-          <span v-if="!lines(patient.medications).length">—</span>
-          <span v-for="medication in lines(patient.medications)" :key="medication" class="line">
-            {{ medication }}
+          <span v-if="!patient.medications.length">—</span>
+          <span v-for="medication in patient.medications" :key="medication.id" class="line">
+            {{ medicationLabel(medication) }}
           </span>
         </dd>
       </div>
@@ -36,17 +36,16 @@
 
 <script>
 /** O cadastro do paciente, em leitura: na página dele e no relatório. */
-import { formatDecimal } from '@/format';
+import { diseaseLabel, formatDecimal, medicationLabel } from '@/format';
 
 export default {
   props: {
     patient: { type: Object, required: true }
   },
   methods: {
+    diseaseLabel,
     formatDecimal,
-    lines(text) {
-      return (text || '').split('\n').map((line) => line.trim()).filter(Boolean);
-    }
+    medicationLabel
   }
 };
 </script>

@@ -35,13 +35,14 @@ export const formatDate = (iso) => {
   return `${day}/${month}/${year}`;
 };
 
-/** O corpo do POST e do PUT do paciente: e-mail vazio vai null, a altura com vírgula vira número. */
+/** O corpo do POST e do PUT do paciente: e-mail vazio vai null, a altura com vírgula vira número; as doenças e as
+ * medicações vão pelos ids das listas da médica. */
 export const patientPayload = (form) => ({
   name: form.name.trim(),
   email: form.email.trim() || null,
   heightM: parseDecimal(form.heightM),
-  conditions: form.conditions.trim(),
-  medications: form.medications.trim(),
+  diseaseIds: form.diseaseIds,
+  medicationIds: form.medicationIds,
   nutritionist: Boolean(form.nutritionist)
 });
 

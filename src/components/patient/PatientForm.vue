@@ -23,14 +23,19 @@
       </div>
       <div class="grid">
         <div class="field">
-          <label for="conditions">Doenças pré-existentes</label>
-          <textarea id="conditions" v-model="form.conditions" class="in" rows="4" maxlength="2000" />
-          <span class="ghost">Uma por linha.</span>
+          <label for="diseases">Doenças pré-existentes</label>
+          <v-autocomplete id="diseases" v-model="form.diseaseIds" :items="diseases" :item-title="diseaseLabel"
+                          item-value="id" :custom-filter="matchesDisease" multiple chips closable-chips
+                          auto-select-first clear-on-select variant="outlined" density="comfortable" hide-details
+                          no-data-text="Não achou? Cadastre na aba Doenças." placeholder="Busque pelo CID ou pelo nome" />
         </div>
         <div class="field">
           <label for="medications">Medicações em uso</label>
-          <textarea id="medications" v-model="form.medications" class="in" rows="4" maxlength="2000" />
-          <span class="ghost">Uma por linha.</span>
+          <v-autocomplete id="medications" v-model="form.medicationIds" :items="medications"
+                          :item-title="medicationLabel" item-value="id" :custom-filter="matchesMedication" multiple
+                          chips closable-chips auto-select-first clear-on-select variant="outlined" density="comfortable"
+                          hide-details
+                          no-data-text="Não achou? Cadastre na aba Medicações." placeholder="Busque pelo nome" />
         </div>
       </div>
       <label class="check">
@@ -50,14 +55,17 @@
 <script>
 /** O formulário do paciente, o mesmo para criar e para editar: a API recebe o corpo inteiro nos dois casos. */
 import { patients as patientsApi } from '@/api';
-import { formatDecimal, patientPayload } from '@/format';
+import { diseaseLabel, diseaseMatches, formatDecimal, matchesFilter, medicationLabel, patientPayload } from '@/format';
 import { saved as notifySaved } from '@/plugins/swal';
 
-const blankForm = () => ({ name: '', email: '', heightM: '', conditions: '', medications: '', nutritionist: false });
+const blankForm = () => ({ name: '', email: '', heightM: '', diseaseIds: [], medicationIds: [], nutritionist: false });
 
 export default {
   props: {
-    patient: { type: Object, default: null }
+    patient: { type: Object, default: null },
+    // As listas da médica, de onde a ficha escolhe.
+    diseases: { type: Array, default: () => [] },
+    medications: { type: Array, default: () => [] }
   },
   emits: ['saved'],
   data() {
@@ -67,13 +75,22 @@ export default {
     if (this.patient) this.form = this.formOf(this.patient);
   },
   methods: {
+    diseaseLabel,
+    medicationLabel,
+    // O filtro da busca: a doença pelo CID ou pelo nome; a medicação pelo rótulo; nos dois, sem ligar para acento.
+    matchesDisease(_title, typed, item) {
+      return diseaseMatches(item.raw, typed);
+    },
+    matchesMedication(title, typed) {
+      return matchesFilter({ name: title }, typed);
+    },
     formOf(patient) {
       return {
         name: patient.name,
         email: patient.email || '',
         heightM: formatDecimal(patient.heightM, 2),
-        conditions: patient.conditions,
-        medications: patient.medications,
+        diseaseIds: patient.diseases.map((disease) => disease.id),
+        medicationIds: patient.medications.map((medication) => medication.id),
         nutritionist: patient.nutritionist
       };
     },
@@ -105,7 +122,6 @@ export default {
 @use "@/assets/scss/variables" as *;
 
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: $space-4; margin-bottom: $space-4; }
-textarea.in { resize: vertical; }
 .check { display: inline-flex; align-items: center; gap: $space-3; min-height: 44px; cursor: pointer; }
 .check input { width: 22px; height: 22px; }
 .actions { display: flex; gap: $space-2; }

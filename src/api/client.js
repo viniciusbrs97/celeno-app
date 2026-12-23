@@ -47,6 +47,8 @@ export const SENTENCES = {
   'pen-dose-not-found': 'Essa caneta não tem essa dose.',
   'in-use': (data) => inUseSentence(data?.patients),
   'disease-not-found': 'Doença não encontrada.',
+  'unknown-disease': 'Uma das doenças saiu da lista. Abra o formulário de novo.',
+  'unknown-medication': 'Uma das medicações saiu da lista. Abra o formulário de novo.',
   'cid-taken': 'Esse CID já está na lista.',
   'disease-name-taken': 'Esse nome já está na lista.',
   'invalid-cid': 'O CID vai como no CID-10: uma letra e dois números, como E66 ou K76.0.',

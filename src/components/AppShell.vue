@@ -91,4 +91,9 @@ export default {
   .body { padding: $space-4; }
   .sections { order: 3; flex: 1 1 100%; overflow-x: auto; }
 }
+// No celular as quatro seções não cabem numa linha (a última sumia para o lado): duas por linha, todas à vista.
+@include below('mobile') {
+  .sections { display: grid; grid-template-columns: 1fr 1fr; overflow-x: visible; }
+  .sec { text-align: center; }
+}
 </style>
