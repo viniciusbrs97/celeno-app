@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 
 import {
-  formatDate, formatDecimal, formatDoses, matchesFilter, parseDecimal, patientPayload, penPayload
+  followUpPayload, formatDate, formatDecimal, formatDoses, matchesFilter, parseDecimal, patientPayload, penPayload
 } from './format.js';
 
 // O filtro das listas: pelo nome, sem diferença de maiúscula nem acento.
@@ -49,3 +49,9 @@ assert.deepEqual(penPayload({ brand: ' Ozempic ', doses: '0,25; 0,5;1;' }), { br
 assert.deepEqual(penPayload({ brand: 'X', doses: 'abc; 2,5' }), { brand: 'X', dosesMg: [2.5] });
 assert.equal(formatDoses([0.25, 0.5, 1]), '0,25 · 0,5 · 1 mg');
 assert.equal(formatDoses([]), '—');
+
+// O corpo do lançamento: peso com vírgula vira número; sem caneta, sem dose.
+assert.deepEqual(followUpPayload({ date: '2026-12-23', weightKg: '94,5', penId: 3, doseMg: 0.5 }),
+                 { date: '2026-12-23', weightKg: 94.5, penId: 3, doseMg: 0.5 });
+assert.deepEqual(followUpPayload({ date: '2026-12-23', weightKg: '94,5', penId: null, doseMg: 0.5 }),
+                 { date: '2026-12-23', weightKg: 94.5, penId: null, doseMg: null });

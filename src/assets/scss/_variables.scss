@@ -39,6 +39,11 @@ $feedback-error: #B3261E;
 $feedback-error-light: #FDECEA;
 $feedback-success: #1E6B3C;
 
+// As séries do gráfico de evolução: peso, IMC e a dose da caneta (marrom, para não confundir com as outras duas).
+$series-weight: $primary-600;
+$series-bmi: $feedback-success;
+$series-dose: #8A4B08;
+
 // --- Tipografia ----------------------------------------------------------------
 $font-family-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 $font-size-overline: 12px;

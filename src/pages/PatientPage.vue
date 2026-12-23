@@ -1,6 +1,7 @@
 <template>
   <PageState v-if="state" :kind="state.kind" :message="state.message" :detail="state.detail" />
-  <PatientRead v-else-if="view === 'read'" :patient="patient" :is-doctor="isDoctor" @deleted="goToList" />
+  <PatientRead v-else-if="view === 'read'" :patient="patient" :follow-ups="followUps" :pens="pens"
+               :is-doctor="isDoctor" @deleted="goToList" @changed="loadFollowUps" />
   <PatientForm v-else :patient="patient" @saved="goToPatient" />
 </template>
 
@@ -11,16 +12,17 @@
  */
 import { mapStores } from 'pinia';
 
-import { patients as patientsApi } from '@/api';
+import { patients as patientsApi, pens as pensApi } from '@/api';
 import PageState from '@/components/PageState.vue';
 import PatientForm from '@/components/patient/PatientForm.vue';
 import PatientRead from '@/components/patient/PatientRead.vue';
+import { fire } from '@/plugins/swal';
 import { useSessionStore } from '@/stores/session';
 
 export default {
   components: { PageState, PatientForm, PatientRead },
   data() {
-    return { patient: null, loadError: '' };
+    return { patient: null, followUps: [], pens: [], loadError: '' };
   },
   computed: {
     ...mapStores(useSessionStore),
@@ -48,9 +50,22 @@ export default {
     async load() {
       if (!this.patientId) return;
       try {
-        this.patient = await patientsApi.get(this.patientId);
+        // As canetas são o catálogo da médica: o paciente não as pede.
+        const [patient, followUps, pens] = await Promise.all([
+          patientsApi.get(this.patientId),
+          this.view === 'read' ? patientsApi.followUps(this.patientId) : [],
+          this.view === 'read' && this.isDoctor ? pensApi.list() : []
+        ]);
+        Object.assign(this, { patient, followUps, pens });
       } catch (error) {
         this.loadError = error.message;
+      }
+    },
+    async loadFollowUps() {
+      try {
+        this.followUps = await patientsApi.followUps(this.patientId);
+      } catch (error) {
+        fire({ icon: 'error', title: 'Os lançamentos não carregaram', text: error.message });
       }
     },
     goToPatient(patient) {

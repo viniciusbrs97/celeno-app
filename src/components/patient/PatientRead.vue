@@ -14,6 +14,29 @@
     </div>
   </div>
 
+  <section class="blk summary" aria-label="Agora">
+    <div>
+      <div class="hint">Peso atual</div>
+      <div class="big">{{ last ? `${formatDecimal(last.weightKg, 1)} kg` : '—' }}</div>
+    </div>
+    <div>
+      <div class="hint">IMC atual</div>
+      <div class="big">{{ last ? formatDecimal(last.bmi, 1) : '—' }}</div>
+    </div>
+    <div>
+      <div class="hint">Último lançamento</div>
+      <div class="big">{{ last ? formatDate(last.date) : '—' }}</div>
+    </div>
+  </section>
+
+  <section v-if="followUps.length" class="blk" aria-label="Evolução">
+    <h2>Evolução</h2>
+    <EvolutionChart :follow-ups="followUps" />
+  </section>
+
+  <FollowUps :patient="patient" :follow-ups="followUps" :pens="pens" :is-doctor="isDoctor"
+             @changed="$emit('changed')" />
+
   <section class="blk" aria-label="Cadastro">
     <h2>Cadastro</h2>
     <dl class="data">
@@ -50,18 +73,31 @@
 </template>
 
 <script>
-/** A leitura do paciente: a médica vê também editar e apagar; o paciente só lê. */
+/** A página do paciente: o agora, o gráfico, os lançamentos e o cadastro. A médica vê também editar, apagar e
+ * lançar; o paciente só lê. */
 import { patients as patientsApi } from '@/api';
-import { formatDecimal } from '@/format';
+import EvolutionChart from '@/components/patient/EvolutionChart.vue';
+import FollowUps from '@/components/patient/FollowUps.vue';
+import { byDate } from '@/evolution';
+import { formatDate, formatDecimal } from '@/format';
 import { fire } from '@/plugins/swal';
 
 export default {
+  components: { EvolutionChart, FollowUps },
   props: {
     patient: { type: Object, required: true },
+    followUps: { type: Array, default: () => [] },
+    pens: { type: Array, default: () => [] },
     isDoctor: { type: Boolean, default: false }
   },
-  emits: ['deleted'],
+  emits: ['deleted', 'changed'],
+  computed: {
+    last() {
+      return byDate(this.followUps).at(-1) || null;
+    }
+  },
   methods: {
+    formatDate,
     formatDecimal,
     lines(text) {
       return (text || '').split('\n').map((line) => line.trim()).filter(Boolean);
@@ -89,4 +125,7 @@ export default {
 
 .actions { display: flex; gap: $space-2; }
 .line { display: block; }
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: $space-4; }
+.big { font-size: $font-size-title; font-weight: $font-weight-bold; }
+.blk + .blk { margin-top: $space-4; }
 </style>

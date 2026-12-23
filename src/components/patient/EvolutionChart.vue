@@ -1,0 +1,57 @@
+<template>
+  <Chart type="line" :height="320" :options="options" :series="series" />
+</template>
+
+<script>
+/**
+ * O gráfico da evolução: peso e IMC em linha (eixos à esquerda) e a dose da caneta em degraus (eixo à direita),
+ * com a marca no tooltip. A tabela de lançamentos traz os mesmos números: o gráfico nunca é a única fonte.
+ */
+import colors from '@/assets/scss/colors.module.scss';
+import { byDate, chartSeries } from '@/evolution';
+import { formatDecimal, formatDoses } from '@/format';
+import { Chart } from '@/plugins/charts';
+
+export default {
+  components: { Chart },
+  props: {
+    followUps: { type: Array, required: true },
+    animate: { type: Boolean, default: true }
+  },
+  computed: {
+    series() {
+      return chartSeries(this.followUps);
+    },
+    options() {
+      const ordered = byDate(this.followUps);
+      const axis = (title, digits, extra = {}) => ({
+        title: { text: title }, labels: { formatter: (value) => formatDecimal(value, digits) }, ...extra
+      });
+      return {
+        chart: { animations: { enabled: this.animate }, zoom: { enabled: false } },
+        colors: [colors.seriesWeight, colors.seriesBmi, colors.seriesDose],
+        stroke: { curve: ['straight', 'straight', 'stepline'], width: 3 },
+        markers: { size: 5 },
+        legend: { position: 'top' },
+        xaxis: { type: 'datetime', labels: { datetimeUTC: true, format: 'dd/MM/yy' } },
+        yaxis: [
+          axis('Peso (kg)', 1, { seriesName: 'Peso (kg)' }),
+          axis('IMC', 1, { seriesName: 'IMC' }),
+          axis('Dose (mg)', 2, { seriesName: 'Dose (mg)', opposite: true, min: 0 })
+        ],
+        tooltip: {
+          shared: true,
+          x: { format: 'dd/MM/yyyy' },
+          y: {
+            formatter: (value, { seriesIndex, dataPointIndex }) => {
+              if (value === null || value === undefined) return 'sem caneta';
+              if (seriesIndex !== 2) return formatDecimal(value, 1);
+              return `${formatDoses([value])} · ${ordered[dataPointIndex].penBrand}`;
+            }
+          }
+        }
+      };
+    }
+  }
+};
+</script>

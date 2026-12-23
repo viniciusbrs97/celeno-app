@@ -9,15 +9,17 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint --ext .js,.vue src vite.config.js",
-    "check": "node src/format.check.js && node src/api/client.check.js"
+    "check": "node src/format.check.js && node src/api/client.check.js && node src/evolution.check.js"
   },
   "dependencies": {
     "@mdi/font": "^7.4.47",
+    "apexcharts": "^8.10.1",
     "axios": "^1.21.1",
     "pinia": "^4.1.0",
     "sweetalert2": "^11.26.25",
     "vue": "^3.5.45",
     "vue-router": "^5.5.1",
+    "vue3-apexcharts": "^1.11.3",
     "vuetify": "^4.3.4"
   },
   "devDependencies": {

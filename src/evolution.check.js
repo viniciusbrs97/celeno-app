@@ -1,0 +1,27 @@
+// node src/evolution.check.js — sai em silêncio se tudo bate.
+import assert from 'node:assert/strict';
+
+import { chartSeries, defaultPen, reduction } from './evolution.js';
+
+// Dois lançamentos fora de ordem: o primeiro sem caneta.
+const november = { date: '2026-11-01', weightKg: 94.5, bmi: 34.7, penBrand: 'Ozempic', penDoseMg: 0.5 };
+const october = { date: '2026-10-01', weightKg: 98, bmi: 36.0, penBrand: null, penDoseMg: null };
+const pens = [{ id: 3, brand: 'Ozempic', dosesMg: [0.25, 0.5, 1] }];
+
+const [weight, bmi, dose] = chartSeries([november, october]);
+assert.deepEqual([weight.name, bmi.name, dose.name], ['Peso (kg)', 'IMC', 'Dose (mg)']);
+assert.deepEqual(weight.data.map((point) => point.x), ['2026-10-01', '2026-11-01']);
+assert.deepEqual(weight.data.map((point) => point.y), [98, 94.5]);
+assert.deepEqual(bmi.data.map((point) => point.y), [36.0, 34.7]);
+assert.deepEqual(dose.data.map((point) => point.y), [null, 0.5]);
+
+// Com menos de dois lançamentos não há redução: a tela mostra o travessão.
+assert.equal(reduction([]), null);
+assert.equal(reduction([november]), null);
+assert.deepEqual(reduction([november, october]), { weightKg: -3.5, bmi: -1.3 });
+
+// O formulário novo abre com a última caneta usada, se ela ainda está no cadastro.
+assert.deepEqual(defaultPen([november, october], pens), { penId: 3, doseMg: 0.5 });
+assert.equal(defaultPen([november, october], []), null);
+assert.equal(defaultPen([october], pens), null);
+assert.deepEqual(defaultPen([november, october], [{ id: 3, brand: 'OZEMPIC', dosesMg: [1] }]), { penId: 3, doseMg: null });

@@ -58,3 +58,14 @@ export const formatDoses = (dosesMg) => {
   if (!dosesMg.length) return '—';
   return `${dosesMg.map((dose) => DOSE.format(dose)).join(' · ')} mg`;
 };
+
+/** O corpo do POST e do PUT do lançamento: o peso com vírgula vira número; sem caneta, sem dose. */
+export const followUpPayload = (form) => ({
+  date: form.date,
+  weightKg: parseDecimal(form.weightKg),
+  penId: form.penId ?? null,
+  doseMg: form.penId ? form.doseMg : null
+});
+
+/** Hoje em 'aaaa-mm-dd', no fuso da unidade: o padrão do campo de data do lançamento. */
+export const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
