@@ -2,7 +2,7 @@
   <!-- O <v-app> fica só para o tema do Vuetify chegar aos componentes dele. -->
   <v-app>
     <div class="shell">
-      <header class="top">
+      <header class="top no-print">
         <router-link :to="home" class="brand">
           <span class="h">Celeno</span>
         </router-link>

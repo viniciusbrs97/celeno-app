@@ -5,11 +5,16 @@
         <div class="hint">Paciente</div>
         <h1 class="h">{{ patient.name }}</h1>
       </div>
-      <div v-if="isDoctor" class="actions">
-        <router-link class="btn btn-s" :to="{ name: 'patient-edit', params: { patientId: patient.id } }">
-          Editar
+      <div class="actions">
+        <router-link class="btn btn-s btn-ghost" :to="{ name: 'patient-report', params: { patientId: patient.id } }">
+          Relatório
         </router-link>
-        <button class="btn btn-s btn-ghost" type="button" @click="remove">Apagar</button>
+        <template v-if="isDoctor">
+          <router-link class="btn btn-s" :to="{ name: 'patient-edit', params: { patientId: patient.id } }">
+            Editar
+          </router-link>
+          <button class="btn btn-s btn-ghost" type="button" @click="remove">Apagar</button>
+        </template>
       </div>
     </div>
   </div>
@@ -39,39 +44,7 @@
 
   <InvitePanel v-if="isDoctor" :patient="patient" />
 
-  <section class="blk" aria-label="Cadastro">
-    <h2>Cadastro</h2>
-    <dl class="data">
-      <div>
-        <dt>E-mail</dt>
-        <dd>{{ patient.email || '—' }}</dd>
-      </div>
-      <div>
-        <dt>Altura</dt>
-        <dd>{{ formatDecimal(patient.heightM, 2) }} m</dd>
-      </div>
-      <div>
-        <dt>Acompanha com nutricionista</dt>
-        <dd>{{ patient.nutritionist ? 'Sim' : 'Não' }}</dd>
-      </div>
-      <div>
-        <dt>Doenças pré-existentes</dt>
-        <dd>
-          <span v-if="!lines(patient.conditions).length">—</span>
-          <span v-for="condition in lines(patient.conditions)" :key="condition" class="line">{{ condition }}</span>
-        </dd>
-      </div>
-      <div>
-        <dt>Medicações em uso</dt>
-        <dd>
-          <span v-if="!lines(patient.medications).length">—</span>
-          <span v-for="medication in lines(patient.medications)" :key="medication" class="line">
-            {{ medication }}
-          </span>
-        </dd>
-      </div>
-    </dl>
-  </section>
+  <PatientData :patient="patient" />
 </template>
 
 <script>
@@ -81,12 +54,13 @@ import { patients as patientsApi } from '@/api';
 import EvolutionChart from '@/components/patient/EvolutionChart.vue';
 import FollowUps from '@/components/patient/FollowUps.vue';
 import InvitePanel from '@/components/patient/InvitePanel.vue';
+import PatientData from '@/components/patient/PatientData.vue';
 import { byDate } from '@/evolution';
 import { formatDate, formatDecimal } from '@/format';
 import { fire } from '@/plugins/swal';
 
 export default {
-  components: { EvolutionChart, FollowUps, InvitePanel },
+  components: { EvolutionChart, FollowUps, InvitePanel, PatientData },
   props: {
     patient: { type: Object, required: true },
     followUps: { type: Array, default: () => [] },
@@ -102,9 +76,6 @@ export default {
   methods: {
     formatDate,
     formatDecimal,
-    lines(text) {
-      return (text || '').split('\n').map((line) => line.trim()).filter(Boolean);
-    },
     async remove() {
       const asked = await fire({
         icon: 'warning', showCancelButton: true, confirmButtonText: 'Apagar',
@@ -127,7 +98,6 @@ export default {
 @use "@/assets/scss/variables" as *;
 
 .actions { display: flex; gap: $space-2; }
-.line { display: block; }
 .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: $space-4; }
 .big { font-size: $font-size-title; font-weight: $font-weight-bold; }
 .blk + .blk { margin-top: $space-4; }

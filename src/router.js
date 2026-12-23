@@ -8,6 +8,7 @@ import InvitePage from './pages/InvitePage.vue';
 import LoginPage from './pages/LoginPage.vue';
 import PatientPage from './pages/PatientPage.vue';
 import PatientsPage from './pages/PatientsPage.vue';
+import ReportPage from './pages/ReportPage.vue';
 import PensPage from './pages/PensPage.vue';
 import { homeRoute, useSessionStore } from './stores/session';
 
@@ -31,6 +32,10 @@ const routes = [
   {
     path: '/pacientes/:patientId(\\d+)/editar', name: 'patient-edit', component: PatientPage,
     meta: { title: 'Editar paciente', mode: 'edit', doctor: true }
+  },
+  {
+    path: '/pacientes/:patientId(\\d+)/relatorio', name: 'patient-report', component: ReportPage,
+    meta: { title: 'Relatório' }
   },
   { path: '/canetas', name: 'pens', component: PensPage, meta: { title: 'Canetas', doctor: true } },
   { path: '/:pathMatch(.*)*', redirect: { name: 'home' } }

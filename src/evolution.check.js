@@ -1,7 +1,7 @@
 // node src/evolution.check.js — sai em silêncio se tudo bate.
 import assert from 'node:assert/strict';
 
-import { chartSeries, defaultPen, reduction } from './evolution.js';
+import { chartSeries, defaultPen, period, reduction } from './evolution.js';
 
 // Dois lançamentos fora de ordem: o primeiro sem caneta.
 const november = { date: '2026-11-01', weightKg: 94.5, bmi: 34.7, penBrand: 'Ozempic', penDoseMg: 0.5 };
@@ -25,3 +25,7 @@ assert.deepEqual(defaultPen([november, october], pens), { penId: 3, doseMg: 0.5 
 assert.equal(defaultPen([november, october], []), null);
 assert.equal(defaultPen([october], pens), null);
 assert.deepEqual(defaultPen([november, october], [{ id: 3, brand: 'OZEMPIC', dosesMg: [1] }]), { penId: 3, doseMg: null });
+
+// O período do relatório: a primeira e a última data; sem lançamento, nada.
+assert.equal(period([]), null);
+assert.deepEqual(period([november, october]), { from: '2026-10-01', to: '2026-11-01' });

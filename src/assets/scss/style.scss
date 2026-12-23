@@ -69,3 +69,12 @@ a:hover { color: $primary-800; }
 .rows li + li { border-top: 1px solid $neutral-300; }
 .rows a { display: flex; justify-content: space-between; gap: $space-3; padding: $space-3; color: $neutral-900; }
 .rows a:hover { background: $neutral-100; color: $neutral-900; }
+
+// O relatório impresso (ou salvo em PDF pelo navegador): A4 em pé, sem o cabeçalho do app nem os botões.
+@page { size: A4 portrait; margin: 15mm; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: $neutral-white; }
+  .blk { break-inside: avoid; box-shadow: none; }
+}

@@ -39,3 +39,10 @@ export const defaultPen = (followUps, pens) => {
   if (!pen.dosesMg.includes(last.penDoseMg)) return { penId: pen.id, doseMg: null };
   return { penId: pen.id, doseMg: last.penDoseMg };
 };
+
+/** O período do relatório: a primeira e a última data, { from, to }; sem lançamento, null. */
+export const period = (followUps) => {
+  if (!followUps.length) return null;
+  const ordered = byDate(followUps);
+  return { from: ordered[0].date, to: ordered.at(-1).date };
+};
