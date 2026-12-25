@@ -54,6 +54,10 @@ export const SENTENCES = {
   'invalid-cid': 'O CID vai como no CID-10: uma letra e dois números, como E66 ou K76.0.',
   'invite-not-found': 'Este link não vale mais. Peça um novo à sua médica.',
   'not-allowed': 'Você não tem acesso a isso.',
+  'doctor-not-found': 'Esse médico não está mais na lista.',
+  'doctor-has-patients': (data) => (data?.patients === 1
+    ? 'Esse médico tem 1 paciente: não dá para remover.'
+    : `Esse médico tem ${data?.patients} pacientes: não dá para remover.`),
   'email-already-registered': 'Esse e-mail já é de outra pessoa: cada pessoa precisa do seu.',
   'wrong-current-password': 'A senha atual não confere.',
   'invalid-password': 'A senha precisa de 8 caracteres ou mais.',

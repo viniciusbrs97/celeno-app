@@ -5,7 +5,8 @@ import {
   KEPT, ROUTES, accessLabel, brandLine, followUpPayload, formatConcentrations, formatDate, formatDateTime, formatDecimal,
   formatDoses,
   concentrationsProblem, concentrationsText, diseaseLabel, diseaseMatches, diseasePayload, inUseSentence, matchesFilter, medicationLabel, medicationPayload, newPasswordProblem, parseDecimal, passwordProblem,
-  profilePayload, patientPayload, whatsappLink
+  profilePayload, patientPayload, whatsappLink,
+  doctorPayload, doctorStatusLabel, doctorWhatsappLink, shortName
 } from './format.js';
 
 // O filtro das listas: pelo nome, sem diferença de maiúscula nem acento.
@@ -153,3 +154,13 @@ assert.equal(brandLine({ role: 'patient', name: 'Maria Souza', doctorName: 'Dra.
              'Medicina de Família · Dra. Fabíola');
 assert.equal(brandLine({ role: 'patient', name: 'Maria Souza', doctorName: null }), 'Medicina de Família');
 assert.equal(brandLine(null), 'Medicina de Família');
+
+// O admin: a marca sem nome; o médico, pelo tratamento e o primeiro nome.
+assert.equal(brandLine({ role: 'admin', name: 'Vinicius' }), 'Medicina de Família');
+assert.equal(shortName('Dra. Fabíola Souza'), 'Dra. Fabíola');
+assert.equal(decodeURIComponent(doctorWhatsappLink('https://x/convite-medico/abc', 'Dra. Fabíola Souza')
+  .split('text=')[1]), 'Olá, Dra. Fabíola! Este é o seu link para entrar no Celeno: https://x/convite-medico/abc');
+assert.deepEqual(['pending', 'expired', 'active'].map(doctorStatusLabel),
+  ['Convite pendente', 'Convite vencido', 'Ativo']);
+assert.deepEqual(doctorPayload({ name: ' Dra. Ana ', email: ' ana@example.com ' }),
+  { name: 'Dra. Ana', email: 'ana@example.com' });

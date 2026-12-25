@@ -6,13 +6,14 @@
 
   <form class="blk profile" @submit.prevent="save">
     <div class="field">
-      <label for="name">Nome <span v-if="isDoctor" class="req">*</span></label>
-      <input id="name" v-model="form.name" class="in" maxlength="255" autocomplete="name" :readonly="!isDoctor"
-             :required="isDoctor" :aria-describedby="isDoctor ? undefined : 'name-hint'">
+      <label for="name">Nome <span v-if="namesThemselves" class="req">*</span></label>
+      <input id="name" v-model="form.name" class="in" maxlength="255" autocomplete="name"
+             :readonly="!namesThemselves" :required="namesThemselves"
+             :aria-describedby="namesThemselves ? undefined : 'name-hint'">
       <span v-if="isDoctor" class="ghost">
         Com "Dra." ou "Dr." na frente: o alto das páginas mostra o tratamento e o primeiro nome, como "Dra. Fabíola".
       </span>
-      <span v-else id="name-hint" class="ghost">Para corrigir o nome, fale com a sua médica.</span>
+      <span v-else-if="!namesThemselves" id="name-hint" class="ghost">Para corrigir o nome, fale com a sua médica.</span>
     </div>
     <div class="field">
       <label for="email">E-mail de acesso <span class="req">*</span></label>
@@ -65,6 +66,9 @@ export default {
   },
   computed: {
     ...mapStores(useSessionStore),
+    namesThemselves() {
+      return ['admin', 'doctor'].includes(this.sessionStore.me?.role);  // o nome do paciente é o da ficha
+    },
     isDoctor() {
       return this.sessionStore.me?.role === 'doctor';  // ao sair, `me` some antes de a página sair
     }

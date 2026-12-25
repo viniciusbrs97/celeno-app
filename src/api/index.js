@@ -6,7 +6,7 @@ import http from './client';
 const data = (response) => response.data;
 
 export const users = {
-  /** O usuário da sessão, com o `role` ('doctor' ou 'patient'); do paciente, o `patientId` e o `doctorName`.
+  /** O usuário da sessão, com o `role` ('admin', 'doctor' ou 'patient'); do paciente, o `patientId` e o `doctorName`.
    * 401 sem cookie. */
   me: () => http.get('/users/me').then(data),
   /** { name, email, currentPassword, newPassword } → o mesmo corpo do me. Um e-mail ou uma senha nova trocam o login,
@@ -75,7 +75,27 @@ export const invites = {
   accept: (token, body) => http.post(`/invites/${token}/accept`, body).then(data)
 };
 
+export const doctors = {
+  /** { id, name, email, status ('pending', 'expired' ou 'active'), inviteExpiresAt (null quando ativo) }, pelo nome.
+   * Só o admin. */
+  list: () => http.get('/doctors').then(data),
+  /** { name, email } → { doctor, link, expiresAt }: o link só aparece agora. 409 email-already-registered. */
+  create: (body) => http.post('/doctors', body).then(data),
+  /** { link, expiresAt }: um link novo, que substitui o anterior; para quem já entra, troca a senha. */
+  invite: (doctorId) => http.post(`/doctors/${doctorId}/invite`).then(data),
+  /** 409 doctor-has-patients, com `patients`, enquanto algum paciente é dele. */
+  remove: (doctorId) => http.delete(`/doctors/${doctorId}`)
+};
+
+export const doctorInvites = {
+  /** { shortName }: o tratamento e o primeiro nome. 404 invite-not-found: desconhecido, usado ou vencido. */
+  get: (token) => http.get(`/doctor-invites/${token}`).then(data),
+  /** { password } → o usuário, e a API grava o cookie da sessão. */
+  accept: (token, body) => http.post(`/doctor-invites/${token}`, body).then(data)
+};
+
 export const accesses = {
-  /** Os 200 mais recentes: { id, action, at, userName, patientName }. */
+  /** Os 200 mais recentes do que diz respeito à médica e aos pacientes dela: { id, action, at, userName,
+   * patientName }. */
   list: () => http.get('/accesses').then(data)
 };

@@ -42,14 +42,16 @@ const SECTIONS = [
   { label: 'Doenças', to: { name: 'diseases' }, root: '/doencas' },
   { label: 'Acessos', to: { name: 'accesses' }, root: '/acessos' }
 ];
+const ADMIN_SECTIONS = [{ label: 'Médicos', to: { name: 'doctors' }, root: '/medicos' }];
 
 export default {
   components: { UserMenu },
   computed: {
     ...mapStores(useSessionStore),
     sections() {
-      if (this.sessionStore.me?.role !== 'doctor') return [];
-      return SECTIONS;
+      const role = this.sessionStore.me?.role;
+      if (role === 'admin') return ADMIN_SECTIONS;
+      return role === 'doctor' ? SECTIONS : [];
     },
     home() {
       return homeRoute(this.sessionStore.me);

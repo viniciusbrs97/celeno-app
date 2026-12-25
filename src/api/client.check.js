@@ -17,6 +17,10 @@ assert.equal(sentenceFor(404, 'codigo-que-a-api-inventou'), 'A chamada falhou.')
 assert.equal(sentenceFor(409, 'in-use', { patients: 1 }), 'Está na ficha de 1 paciente.');
 assert.equal(sentenceFor(409, 'in-use', { patients: 2 }), 'Está na ficha de 2 pacientes.');
 assert.equal(sentenceFor(409, 'medication-taken'), 'Esse nome já está na lista.');
+assert.equal(sentenceFor(409, 'doctor-has-patients', { patients: 1 }), 'Esse médico tem 1 paciente: não dá para remover.');
+assert.equal(sentenceFor(409, 'doctor-has-patients', { patients: 2 }),
+  'Esse médico tem 2 pacientes: não dá para remover.');
+assert.equal(sentenceFor(404, 'doctor-not-found'), 'Esse médico não está mais na lista.');
 assert.equal(sentenceFor(422, 'not-a-pen'), 'No lançamento, escolha uma caneta.');
 assert.equal(sentenceFor(409, 'cid-taken'), 'Esse CID já está na lista.');
 assert.equal(sentenceFor(409, 'disease-name-taken'), 'Esse nome já está na lista.');

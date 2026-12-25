@@ -46,8 +46,9 @@ export const initials = (name) => {
   return `${first}${last}`.toUpperCase();
 };
 
-/** Onde cada um começa: a médica na lista de pacientes, o paciente na própria página. */
+/** Onde cada um começa: a médica na lista de pacientes, o paciente na própria página, o admin nos médicos. */
 export const homeRoute = (user) => {
   if (user?.role === 'patient') return { name: 'patient-detail', params: { patientId: user.patientId } };
+  if (user?.role === 'admin') return { name: 'doctors' };
   return { name: 'patients' };
 };

@@ -169,13 +169,14 @@ export const profilePayload = (form) => ({
 export const SLOGAN = 'Medicina de Família';
 
 /** O tratamento e o primeiro nome: "Dra. Fabíola Souza" vira "Dra. Fabíola"; sem tratamento, só "Fabíola". */
-const shortName = (name) => {
+export const shortName = (name) => {
   const [first = '', second = ''] = name.trim().split(/\s+/);
   return /^dra?\.?$/i.test(first) && second ? `${first} ${second}` : first;
 };
 
 /** A linha debaixo da marca: o slogan e a médica, como ela escreveu o nome no perfil (a do paciente é a médica dele). */
 export const brandLine = (user) => {
+  if (user?.role === 'admin') return SLOGAN;  // o admin não é médico: só o slogan
   const doctorName = user?.role === 'patient' ? user.doctorName : user?.name;
   return doctorName ? `${SLOGAN} · ${shortName(doctorName)}` : SLOGAN;
 };
@@ -191,3 +192,17 @@ export const accessLabel = (access) => {
   if (access.action === 'login') return 'Entrou no sistema';
   return `Abriu os dados de ${access.patientName}`;
 };
+
+/** O link do WhatsApp com a mensagem pronta para o médico convidado: o admin escolhe o contato no próprio WhatsApp. */
+export const doctorWhatsappLink = (link, name) => {
+  const text = `Olá, ${shortName(name)}! Este é o seu link para entrar no Celeno: ${link}`;
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+};
+
+const DOCTOR_STATUS = { pending: 'Convite pendente', expired: 'Convite vencido', active: 'Ativo' };
+
+/** A situação de um médico, na lista do admin. */
+export const doctorStatusLabel = (status) => DOCTOR_STATUS[status];
+
+/** O corpo do POST /doctors: o nome e o e-mail aparados. */
+export const doctorPayload = (form) => ({ name: form.name.trim(), email: form.email.trim() });
