@@ -8,6 +8,7 @@
     "serve": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "deploy": "vite build && npx wrangler deploy",
     "lint": "eslint --ext .js,.vue src vite.config.js",
     "check": "node src/format.check.js && node src/api/client.check.js && node src/evolution.check.js"
   },
