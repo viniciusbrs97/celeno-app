@@ -1,7 +1,7 @@
 /** Quem está logado. Lido uma vez da API e compartilhado por toda tela. */
 import { defineStore } from 'pinia';
 
-import { auth, invites, users } from '@/api';
+import { auth, doctorInvites, invites, users } from '@/api';
 
 export const useSessionStore = defineStore('session', {
   state: () => ({ me: null, error: null, loading: false }),
@@ -28,6 +28,11 @@ export const useSessionStore = defineStore('session', {
     },
     async acceptInvite(token, password) {
       await invites.accept(token, { password, consent: true });
+      await this.load();
+    },
+    /** O médico aceita o convite do admin: a API cria o acesso (ou troca a senha) e já devolve a sessão no cookie. */
+    async acceptDoctorInvite(token, password) {
+      await doctorInvites.accept(token, { password });
       await this.load();
     },
     async logOut() {

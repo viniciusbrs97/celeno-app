@@ -10,17 +10,20 @@
 
       <form v-else @submit.prevent="submit">
         <p class="hello">Olá, {{ firstName }}</p>
-        <p class="hint">Antes do primeiro acesso, leia como os seus dados são usados.</p>
+        <p v-if="forDoctor" class="hint">Crie sua senha para entrar no Celeno.</p>
+        <template v-else>
+          <p class="hint">Antes do primeiro acesso, leia como os seus dados são usados.</p>
 
-        <section class="term" aria-label="Termo de consentimento">
-          <h2>Termo de consentimento</h2>
-          <p v-for="paragraph in TERM" :key="paragraph">{{ paragraph }}</p>
-        </section>
+          <section class="term" aria-label="Termo de consentimento">
+            <h2>Termo de consentimento</h2>
+            <p v-for="paragraph in TERM" :key="paragraph">{{ paragraph }}</p>
+          </section>
 
-        <label class="check">
-          <input v-model="consent" type="checkbox" required>
-          Li e concordo
-        </label>
+          <label class="check">
+            <input v-model="consent" type="checkbox" required>
+            Li e concordo
+          </label>
+        </template>
 
         <div class="field">
           <label for="password">Crie uma senha</label>
@@ -33,7 +36,7 @@
         </div>
 
         <p v-if="error" class="err">{{ error }}</p>
-        <button class="btn" type="submit" :disabled="sending || !consent">
+        <button class="btn" type="submit" :disabled="sending || !(consent || forDoctor)">
           {{ sending ? 'Criando…' : 'Criar meu acesso' }}
         </button>
       </form>
@@ -42,8 +45,9 @@
 </template>
 
 <script>
-/** O convite, aberto pelo paciente: o termo, o aceite e a senha. Ao criar, já entra logado na própria página. */
-import { invites } from '@/api';
+/** O convite, aberto pelo paciente (o termo, o aceite e a senha) ou pelo médico que o admin cadastrou (só a senha):
+ * a rota diz qual, em `meta.invite`. Ao criar, já entra logado no começo dele. */
+import { doctorInvites, invites } from '@/api';
 import PasswordInput from '@/components/PasswordInput.vue';
 import { passwordProblem } from '@/format';
 import { homeRoute, useSessionStore } from '@/stores/session';
@@ -56,6 +60,8 @@ const TERM = [
   'Você pode pedir à sua médica, a qualquer momento, a correção dos seus dados ou a exclusão de tudo.'
 ];
 
+const DOCTOR_LINK_GONE = 'Este link não vale mais. Peça um novo a quem cadastrou você.';
+
 export default {
   components: { PasswordInput },
   data() {
@@ -64,15 +70,23 @@ export default {
       consent: false, password: '', confirmation: '', error: '', sending: false
     };
   },
+  computed: {
+    forDoctor() {
+      return this.$route.meta.invite === 'doctor';
+    }
+  },
   created() {
     this.load();
   },
   methods: {
     async load() {
       try {
-        ({ firstName: this.firstName } = await invites.get(this.$route.params.token));
+        const { token } = this.$route.params;
+        if (this.forDoctor) ({ shortName: this.firstName } = await doctorInvites.get(token));
+        else ({ firstName: this.firstName } = await invites.get(token));
       } catch (error) {
-        this.loadError = error.message;
+        // A frase de sempre manda pedir à médica; o médico pede a quem o cadastrou.
+        this.loadError = this.forDoctor && error.status === 404 ? DOCTOR_LINK_GONE : error.message;
         if (error.status === 404) await this.goInIfLoggedIn();
       } finally {
         this.loading = false;
@@ -92,7 +106,8 @@ export default {
       this.sending = true;
       const session = useSessionStore();
       try {
-        await session.acceptInvite(this.$route.params.token, this.password);
+        if (this.forDoctor) await session.acceptDoctorInvite(this.$route.params.token, this.password);
+        else await session.acceptInvite(this.$route.params.token, this.password);
         this.$router.push(homeRoute(session.me));
       } catch (error) {
         this.error = error.message;

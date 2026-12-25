@@ -21,7 +21,14 @@ const routes = [
   // Nunca é mostrada: o guard leva cada um para o começo dele.
   { path: '/', name: 'home', component: PatientsPage },
   { path: '/login', name: 'login', component: LoginPage, meta: { title: 'Entrar', public: true } },
-  { path: '/convite/:token', name: 'invite', component: InvitePage, meta: { title: 'Convite', public: true } },
+  {
+    path: '/convite/:token', name: 'invite', component: InvitePage,
+    meta: { title: 'Convite', public: true, invite: 'patient' }
+  },
+  {
+    path: '/convite-medico/:token', name: 'doctor-invite', component: InvitePage,
+    meta: { title: 'Convite', public: true, invite: 'doctor' }
+  },
   {
     path: '/pacientes', name: 'patients', component: PatientsPage,
     meta: { title: 'Pacientes', doctor: true }
