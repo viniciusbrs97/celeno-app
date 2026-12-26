@@ -42,7 +42,10 @@ const SECTIONS = [
   { label: 'Doenças', to: { name: 'diseases' }, root: '/doencas' },
   { label: 'Acessos', to: { name: 'accesses' }, root: '/acessos' }
 ];
-const ADMIN_SECTIONS = [{ label: 'Médicos', to: { name: 'doctors' }, root: '/medicos' }];
+const ADMIN_SECTIONS = [
+  { label: 'Médicos', to: { name: 'doctors' }, root: '/medicos' },
+  { label: 'Feedbacks', to: { name: 'feedbacks' }, root: '/feedbacks' }
+];
 
 export default {
   components: { UserMenu },

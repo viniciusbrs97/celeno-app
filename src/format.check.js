@@ -7,7 +7,7 @@ import {
   concentrationsProblem, concentrationsText, diseaseLabel, diseaseMatches, diseasePayload, inUseSentence, matchesFilter, medicationLabel, medicationPayload, newPasswordProblem, parseDecimal, passwordProblem,
   profilePayload, patientPayload, whatsappLink,
   doctorPayload, doctorStatusLabel, doctorWhatsappLink, shortName,
-  feedbackPayload, ratingLabel
+  feedbackPayload, feedbackSummary, ratingLabel, roleLabel
 } from './format.js';
 
 // O filtro das listas: pelo nome, sem diferença de maiúscula nem acento.
@@ -171,3 +171,11 @@ assert.equal(ratingLabel(1), '1 · Ruim');
 assert.equal(ratingLabel(5), '5 · Ótimo');
 assert.deepEqual(feedbackPayload({ rating: 4, comment: '  bom  ' }), { rating: 4, comment: 'bom' });
 assert.deepEqual(feedbackPayload({ rating: 3, comment: '   ' }), { rating: 3, comment: null });
+
+// A lista do admin: a média com uma casa e vírgula, e o perfil de quem mandou.
+const rated = (ratings) => ratings.map((rating) => ({ rating }));
+assert.equal(feedbackSummary([]), '');
+assert.equal(feedbackSummary(rated([5])), 'Média 5,0 de 5 em 1 feedback');
+assert.equal(feedbackSummary(rated([5, 4, 5, 5, 4])), 'Média 4,6 de 5 em 5 feedbacks');
+assert.equal(roleLabel('doctor'), 'Médico');
+assert.equal(roleLabel('patient'), 'Paciente');

@@ -215,3 +215,16 @@ export const ratingLabel = (rating) => `${rating} · ${RATINGS[rating - 1]}`;
 
 /** O corpo do POST /feedbacks: a nota e o comentário aparado; vazio é nenhum. */
 export const feedbackPayload = (form) => ({ rating: form.rating, comment: form.comment.trim() || null });
+
+const ROLES = { doctor: 'Médico', patient: 'Paciente' };
+
+/** O perfil de quem mandou o feedback, na lista do admin. */
+export const roleLabel = (role) => ROLES[role];
+
+/** A linha em cima da lista do admin: 'Média 4,6 de 5 em 12 feedbacks'; '' quando não há nenhum. */
+export const feedbackSummary = (feedbacks) => {
+  if (!feedbacks.length) return '';
+  const average = feedbacks.reduce((sum, { rating }) => sum + rating, 0) / feedbacks.length;
+  const count = feedbacks.length === 1 ? '1 feedback' : `${feedbacks.length} feedbacks`;
+  return `Média ${average.toFixed(1).replace('.', ',')} de 5 em ${count}`;
+};
