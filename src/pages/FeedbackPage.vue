@@ -21,8 +21,8 @@
                 aria-describedby="comment-hint" />
       <span id="comment-hint" class="ghost">Conte como foi usar o Celeno. Não precisa falar da sua saúde.</span>
     </div>
-    <p v-if="error" class="err">{{ error }}</p>
-    <button class="btn" type="submit" :disabled="!form.rating || sending">{{ sending ? 'Enviando…' : 'Enviar' }}</button>
+    <p v-if="error" class="err" role="alert">{{ error }}</p>
+    <button class="btn" type="submit" :disabled="!canSend">{{ sending ? 'Enviando…' : 'Enviar' }}</button>
   </form>
 </template>
 
@@ -43,11 +43,14 @@ export default {
     return { ratings: RATINGS, form: { rating: null, comment: '' }, sending: false, error: '' };
   },
   computed: {
-    ...mapStores(useSessionStore)
+    ...mapStores(useSessionStore),
+    canSend() {
+      return Boolean(this.form.rating) && !this.sending;
+    }
   },
   methods: {
     async submit() {
-      if (!this.form.rating || this.sending) return;
+      if (!this.canSend) return;
       this.sending = true;
       this.error = '';
       try {
@@ -80,10 +83,15 @@ export default {
 .option input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .option:hover { border-color: $primary-600; }
 .option:focus-within { outline: 2px solid $primary-600; outline-offset: 2px; }
-.option.on { border-color: $primary-700; background: $primary-50; color: $primary-900; }
+// A nota escolhida cheia, na cor da marca: dá para ver de longe, não só pela borda.
+.option.on { border-color: $primary-600; background: $primary-600; color: $neutral-white; }
 .num { font-size: $font-size-title; font-weight: $font-weight-bold; }
 .word { font-size: $font-size-label; }
 textarea.in { min-height: 120px; resize: vertical; }
+// Alto contraste repinta bordas e fundos: a escolhida ganha o contorno do sistema.
+@media (forced-colors: active) {
+  .option.on { outline: 3px solid Highlight; outline-offset: 2px; }
+}
 @include below('mobile') {
   .options { grid-template-columns: 1fr; }
   .option { flex-direction: row; justify-content: flex-start; min-height: 48px; gap: $space-3; }
