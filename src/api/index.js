@@ -94,6 +94,13 @@ export const doctorInvites = {
   accept: (token, body) => http.post(`/doctor-invites/${token}`, body).then(data)
 };
 
+export const feedbacks = {
+  /** { rating (1 a 5), comment (ou null) } → { id, rating, comment, createdAt }. Só médico e paciente. */
+  send: (body) => http.post('/feedbacks', body).then(data),
+  /** Os 200 mais novos: { id, name, role, rating, comment, createdAt }. Só o admin. */
+  list: () => http.get('/feedbacks').then(data)
+};
+
 export const accesses = {
   /** Os 200 mais recentes do que diz respeito à médica e aos pacientes dela: { id, action, at, userName,
    * patientName }. */

@@ -206,3 +206,12 @@ export const doctorStatusLabel = (status) => DOCTOR_STATUS[status];
 
 /** O corpo do POST /doctors: o nome e o e-mail aparados. */
 export const doctorPayload = (form) => ({ name: form.name.trim(), email: form.email.trim() });
+
+/** As cinco notas do feedback, da 1 à 5. */
+export const RATINGS = ['Ruim', 'Regular', 'Bom', 'Muito bom', 'Ótimo'];
+
+/** Uma nota com a palavra: 5 → '5 · Ótimo'. */
+export const ratingLabel = (rating) => `${rating} · ${RATINGS[rating - 1]}`;
+
+/** O corpo do POST /feedbacks: a nota e o comentário aparado; vazio é nenhum. */
+export const feedbackPayload = (form) => ({ rating: form.rating, comment: form.comment.trim() || null });

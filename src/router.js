@@ -8,6 +8,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import AccessesPage from './pages/AccessesPage.vue';
 import DiseasesPage from './pages/DiseasesPage.vue';
 import DoctorsPage from './pages/DoctorsPage.vue';
+import FeedbackPage from './pages/FeedbackPage.vue';
 import InvitePage from './pages/InvitePage.vue';
 import LoginPage from './pages/LoginPage.vue';
 import MedicationsPage from './pages/MedicationsPage.vue';
@@ -56,6 +57,7 @@ const routes = [
   { path: '/acessos', name: 'accesses', component: AccessesPage, meta: { title: 'Acessos', doctor: true } },
   { path: '/medicos', name: 'doctors', component: DoctorsPage, meta: { title: 'Médicos', admin: true } },
   { path: '/perfil', name: 'profile', component: ProfilePage, meta: { title: 'Meu perfil' } },
+  { path: '/feedback', name: 'feedback', component: FeedbackPage, meta: { title: 'Feedback' } },
   { path: '/:pathMatch(.*)*', redirect: { name: 'home' } }
 ];
 

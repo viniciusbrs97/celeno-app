@@ -6,7 +6,8 @@ import {
   formatDoses,
   concentrationsProblem, concentrationsText, diseaseLabel, diseaseMatches, diseasePayload, inUseSentence, matchesFilter, medicationLabel, medicationPayload, newPasswordProblem, parseDecimal, passwordProblem,
   profilePayload, patientPayload, whatsappLink,
-  doctorPayload, doctorStatusLabel, doctorWhatsappLink, shortName
+  doctorPayload, doctorStatusLabel, doctorWhatsappLink, shortName,
+  feedbackPayload, ratingLabel
 } from './format.js';
 
 // O filtro das listas: pelo nome, sem diferença de maiúscula nem acento.
@@ -164,3 +165,9 @@ assert.deepEqual(['pending', 'expired', 'active'].map(doctorStatusLabel),
   ['Convite pendente', 'Convite vencido', 'Ativo']);
 assert.deepEqual(doctorPayload({ name: ' Dra. Ana ', email: ' ana@example.com ' }),
   { name: 'Dra. Ana', email: 'ana@example.com' });
+
+// O feedback: a nota pela palavra, e o comentário aparado (vazio é nenhum).
+assert.equal(ratingLabel(1), '1 · Ruim');
+assert.equal(ratingLabel(5), '5 · Ótimo');
+assert.deepEqual(feedbackPayload({ rating: 4, comment: '  bom  ' }), { rating: 4, comment: 'bom' });
+assert.deepEqual(feedbackPayload({ rating: 3, comment: '   ' }), { rating: 3, comment: null });

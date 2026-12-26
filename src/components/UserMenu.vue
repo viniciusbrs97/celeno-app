@@ -11,6 +11,10 @@
         <span class="ghost">{{ me?.email }}</span>
       </div>
       <router-link role="menuitem" class="item" :to="{ name: 'profile' }" @click="open = false">Meu perfil</router-link>
+      <router-link v-if="me?.role !== 'admin'" role="menuitem" class="item" :to="{ name: 'feedback' }"
+                   @click="open = false">
+        Deixar um feedback
+      </router-link>
       <button role="menuitem" type="button" class="item" @click="logOut">Sair</button>
     </div>
   </div>
@@ -18,7 +22,7 @@
 
 <script>
 /**
- * O menu de quem está logado: o nome e o e-mail, o perfil e o sair. Abre pelas iniciais (clique, Enter ou espaço),
+ * O menu de quem está logado: o nome e o e-mail, o perfil, o feedback (médico e paciente) e o sair. Abre pelas iniciais (clique, Enter ou espaço),
  * anda com as setas e fecha com Esc, com um clique fora ou ao navegar.
  */
 import { mapStores } from 'pinia';
